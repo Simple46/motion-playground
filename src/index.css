@@ -1,11 +1,12 @@
 @import "tailwindcss";
 
-@theme {
+@theme static {
   --font-sans: "Space Grotesk", system-ui, sans-serif;
+  --font-heading: "Space Grotesk", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
   --color-ink: #0a0a0a;
   --color-paper: #f4f1ea;
-  --color-lime: #b6ff3b;
+  --color-lime: #b6ff3b; /* accent token, name kept so the showcase keeps working */
 }
 
 html {
@@ -18,9 +19,16 @@ body {
   color: var(--color-paper);
   font-family: var(--font-sans);
   overflow-x: hidden;
+  transition: background-color 0.4s, color 0.4s;
 }
 
-/* subtle noise overlay */
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-heading);
+}
+
 body::before {
   content: "";
   position: fixed;
@@ -41,5 +49,12 @@ body::before {
   font-size: 0.7rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgb(244 241 234 / 0.5);
+  color: color-mix(in srgb, var(--color-paper) 50%, transparent);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

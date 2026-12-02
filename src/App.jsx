@@ -1,32 +1,27 @@
+import { useEffect } from "react";
+import { Routes, Route, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
-import Hero from "./components/Hero";
-import Marquee from "./components/Marquee";
-import MicroInteractions from "./components/MicroInteractions";
-import ScrollMotion from "./components/ScrollMotion";
-import LayoutCards from "./components/LayoutCards";
-import Loading from "./components/Loading";
-import Physics from "./components/Physics";
-import MotionControl from "./components/MotionControl";
+import Showcase from "./pages/Showcase";
+import ThemeStudio from "./pages/ThemeStudio";
 import { PageTransitionProvider } from "./context/PageTransition";
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [pathname]);
+  return null;
+}
 
 export default function App() {
   return (
     <PageTransitionProvider>
+      <ScrollToTop />
       <Navbar />
-      <main>
-        <Hero />
-        <Marquee words={["Spring", "Stagger", "Scroll", "Layout", "Gesture"]} />
-        <MicroInteractions />
-        <ScrollMotion />
-        <LayoutCards />
-        <Marquee
-          reverse
-          words={["Drag", "Morph", "Reveal", "Transition", "Respond"]}
-        />
-        <Loading />
-        <Physics />
-        <MotionControl />
-      </main>
+      <Routes>
+        <Route path="/" element={<Showcase />} />
+        <Route path="/theme" element={<ThemeStudio />} />
+      </Routes>
     </PageTransitionProvider>
   );
 }

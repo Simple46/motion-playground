@@ -90,6 +90,8 @@ function LikeButton() {
     if (!liked) setBurst((b) => b + 1);
   };
 
+  
+
   return (
     <button
       onClick={toggle}
@@ -105,7 +107,7 @@ function LikeButton() {
         <Heart
           size={22}
           className={liked ? "text-lime" : "text-paper/70"}
-          fill={liked ? "#b6ff3b" : "transparent"}
+          fill={liked ? "currentColor" : "transparent"}
         />
       </motion.span>
 
