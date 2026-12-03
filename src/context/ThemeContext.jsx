@@ -67,11 +67,9 @@ export function ThemeProvider({ children }) {
 
   const allPalettes = [...basePalettes, ...state.customPalettes];
   const allFonts = [...baseFonts, ...state.customFonts];
-  const palette =
-    allPalettes.find((p) => p.id === state.paletteId) ?? basePalettes[0];
+  const palette = allPalettes.find((p) => p.id === state.paletteId) ?? basePalettes[0];
   const font = allFonts.find((f) => f.id === state.fontId) ?? baseFonts[0];
-  const motion =
-    motionPresets.find((m) => m.id === state.motionId) ?? motionPresets[1];
+  const motion = motionPresets.find((m) => m.id === state.motionId) ?? motionPresets[1];
   const colors = draft ?? palette.colors;
 
   // persist
@@ -88,7 +86,8 @@ export function ThemeProvider({ children }) {
     const s = document.documentElement.style;
     s.setProperty("--color-ink", colors.ink);
     s.setProperty("--color-paper", colors.paper);
-    s.setProperty("--color-lime", colors.accent);
+    s.setProperty("--color-accent", colors.accent);
+    s.setProperty("--color-lime", colors.accent); // legacy alias
   }, [colors]);
 
   // apply fonts (after they load, so there is no flash)
@@ -101,10 +100,7 @@ export function ThemeProvider({ children }) {
     ]).then(() => {
       if (cancelled) return;
       const s = document.documentElement.style;
-      s.setProperty(
-        "--font-heading",
-        `"${font.heading}", system-ui, sans-serif`,
-      );
+      s.setProperty("--font-heading", `"${font.heading}", system-ui, sans-serif`);
       s.setProperty("--font-sans", `"${font.body}", system-ui, sans-serif`);
       s.setProperty("--font-mono", `"${font.mono}", ui-monospace, monospace`);
     });
@@ -132,10 +128,7 @@ export function ThemeProvider({ children }) {
         setState((s) => ({
           ...s,
           paletteId: id,
-          customPalettes: [
-            ...s.customPalettes,
-            { id, name, colors: c, custom: true },
-          ],
+          customPalettes: [...s.customPalettes, { id, name, colors: c, custom: true }],
         }));
       },
       removePalette: (id) =>
@@ -189,10 +182,8 @@ export function ThemeProvider({ children }) {
       },
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [state, draft],
+    [state, draft]
   );
 
-  return (
-    <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
-  );
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

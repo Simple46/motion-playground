@@ -1,6 +1,6 @@
 import { motion } from "motion/react";
 import { Link, useLocation } from "react-router-dom";
-import { Palette } from "lucide-react";
+import { LayoutGrid, Palette } from "lucide-react";
 import { useGoTo } from "../context/PageTransition";
 
 const sections = [
@@ -12,15 +12,20 @@ const sections = [
   { id: "control", label: "Control" },
 ];
 
-const linkCls =
-  "label px-2.5 py-1.5 rounded-full hover:bg-white/10 hover:text-paper transition-colors whitespace-nowrap";
+const routes = [
+  { to: "/theme", label: "Theme", icon: Palette },
+  { to: "/components", label: "Components", icon: LayoutGrid },
+];
+
+const linkClass =
+  "label whitespace-nowrap rounded-full px-2.5 py-1.5 transition-colors hover:bg-white/10 hover:text-paper";
 
 export default function Navbar() {
   const goTo = useGoTo();
   const { pathname } = useLocation();
   const onHome = pathname === "/";
 
-  const handle = (e, id, label) => {
+  const handleSection = (e, id, label) => {
     e.preventDefault();
     goTo(id, label);
   };
@@ -32,50 +37,41 @@ export default function Navbar() {
       transition={{ delay: 1.2, duration: 0.6, ease: "easeOut" }}
       className="no-scrollbar fixed top-4 left-1/2 z-50 flex max-w-[94vw] -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-full border border-white/10 bg-ink/70 px-2 py-1.5 backdrop-blur-md"
     >
+      <Link to="/" className="hidden px-3 py-1 text-sm font-bold text-accent sm:block">
+        MP
+      </Link>
+
       {onHome ? (
-        <a
-          href="#top"
-          onClick={(e) => handle(e, "top", "Top")}
-          className="hidden px-3 py-1 text-sm font-bold text-lime sm:block"
-        >
-          MP
-        </a>
+        <>
+          {sections.map((s) => (
+            <a
+              key={s.id}
+              href={`#${s.id}`}
+              onClick={(e) => handleSection(e, s.id, s.label)}
+              className={linkClass}
+            >
+              {s.label}
+            </a>
+          ))}
+          <span className="mx-1 h-4 w-px bg-white/15" />
+        </>
       ) : (
-        <Link
-          to="/"
-          className="hidden px-3 py-1 text-sm font-bold text-lime sm:block"
-        >
-          MP
-        </Link>
-      )}
-
-      {onHome &&
-        sections.map((l) => (
-          <a
-            key={l.id}
-            href={`#${l.id}`}
-            onClick={(e) => handle(e, l.id, l.label)}
-            className={linkCls}
-          >
-            {l.label}
-          </a>
-        ))}
-
-      {onHome && <span className="mx-1 h-4 w-px bg-white/15" />}
-
-      {!onHome && (
-        <Link to="/" className={linkCls}>
+        <Link to="/" className={linkClass}>
           Showcase
         </Link>
       )}
-      <Link
-        to="/theme"
-        className={`${linkCls} flex items-center gap-1.5 ${
-          pathname === "/theme" ? "!text-lime" : ""
-        }`}
-      >
-        <Palette size={12} /> Theme
-      </Link>
+
+      {routes.map(({ to, label, icon: Icon }) => (
+        <Link
+          key={to}
+          to={to}
+          className={`${linkClass} flex items-center gap-1.5 ${
+            pathname === to ? "!text-accent" : ""
+          }`}
+        >
+          <Icon size={12} /> {label}
+        </Link>
+      ))}
     </motion.nav>
   );
 }

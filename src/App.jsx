@@ -1,15 +1,19 @@
 import { useEffect } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
 import Showcase from "./pages/Showcase";
 import ThemeStudio from "./pages/ThemeStudio";
+import Components from "./pages/Components";
 import { PageTransitionProvider } from "./context/PageTransition";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
+
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [pathname]);
+
   return null;
 }
 
@@ -21,7 +25,9 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Showcase />} />
         <Route path="/theme" element={<ThemeStudio />} />
+        <Route path="/components" element={<Components />} />
       </Routes>
+      <Footer />
     </PageTransitionProvider>
   );
 }
