@@ -1,10 +1,5 @@
 import { useRef } from "react";
-import {
-  motion,
-  useScroll,
-  useTransform,
-  useMotionTemplate,
-} from "motion/react";
+import { motion, useScroll, useTransform, useMotionTemplate } from "motion/react";
 import { Layers, MoveDiagonal, Zap } from "lucide-react";
 import SectionHeader from "./SectionHeader";
 
@@ -32,7 +27,7 @@ function RevealText() {
   return (
     <p
       ref={ref}
-      className="max-w-4xl text-3xl md:text-5xl font-bold leading-tight tracking-tight"
+      className="max-w-4xl text-3xl leading-tight font-bold tracking-tight md:text-5xl"
     >
       {words.map((w, i) => {
         const start = i / words.length;
@@ -100,7 +95,7 @@ function ClipPanel() {
       >
         <motion.p
           style={{ scale }}
-          className="text-center text-[12vw] md:text-[9vw] font-bold leading-[0.9] tracking-tighter"
+          className="text-center text-[12vw] leading-[0.9] font-bold tracking-tighter md:text-[9vw]"
         >
           Keep
           <br />
@@ -125,16 +120,16 @@ export default function ScrollMotion() {
     <section
       id="scroll"
       ref={ref}
-      className="relative overflow-hidden px-6 md:px-16 py-32"
+      className="relative overflow-hidden px-6 py-32 md:px-16"
     >
       {/* parallax background */}
       <motion.div
         style={{ y: y1 }}
-        className="pointer-events-none absolute -left-32 top-20 h-96 w-96 rounded-full bg-lime/10 blur-[100px]"
+        className="pointer-events-none absolute top-20 -left-32 h-96 w-96 rounded-full bg-lime/10 blur-[100px]"
       />
       <motion.div
         style={{ y: y2, rotate }}
-        className="pointer-events-none absolute right-10 top-1/3 h-40 w-40 rounded-3xl border border-paper/20"
+        className="pointer-events-none absolute top-1/3 right-10 h-40 w-40 rounded-3xl border border-paper/20"
       />
       <motion.div
         style={{ y: y1 }}

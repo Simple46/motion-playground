@@ -59,16 +59,13 @@ export function PageTransitionProvider({ children }) {
         className="pointer-events-none fixed inset-0 z-[90]"
       >
         {/* lime layer (leads in, trails out) */}
-        <motion.div
-          variants={layer(0, 0.12)}
-          className="absolute inset-0 bg-lime"
-        />
+        <motion.div variants={layer(0, 0.12)} className="absolute inset-0 bg-lime" />
         {/* ink layer (trails in, leads out) with the section name */}
         <motion.div
           variants={layer(0.12, 0)}
           className="absolute inset-0 grid place-items-center bg-ink"
         >
-          <p className="text-[14vw] md:text-[10vw] font-bold uppercase tracking-tighter text-lime">
+          <p className="text-[14vw] font-bold tracking-tighter text-lime uppercase md:text-[10vw]">
             {title}
           </p>
         </motion.div>

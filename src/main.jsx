@@ -15,5 +15,5 @@ createRoot(document.getElementById("root")).render(
         </MotionPrefsProvider>
       </ThemeProvider>
     </BrowserRouter>
-  </StrictMode>,
+  </StrictMode>
 );

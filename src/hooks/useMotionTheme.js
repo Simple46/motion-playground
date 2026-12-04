@@ -8,11 +8,27 @@ import { useTheme } from "../context/ThemeContext";
  * Copying a component into your own project? Replace this hook
  * with your own constants.
  */
+// export function useMotionTheme() {
+//   const { motion } = useTheme();
+
+//   return {
+//     spring: motion.spring,
+//     tween: { duration: motion.duration, ease: motion.ease },
+//     stagger: motion.stagger,
+//   };
+// }
+
 export function useMotionTheme() {
   const { motion } = useTheme();
 
   return {
+    name: motion.name,
     spring: motion.spring,
+    config: {
+      stiffness: motion.spring.stiffness,
+      damping: motion.spring.damping,
+      mass: motion.spring.mass ?? 1,
+    },
     tween: { duration: motion.duration, ease: motion.ease },
     stagger: motion.stagger,
   };

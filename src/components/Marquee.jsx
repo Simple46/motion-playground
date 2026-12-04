@@ -14,7 +14,7 @@ export default function Marquee({ words, reverse = false }) {
         {row.map((w, i) => (
           <span
             key={i}
-            className="flex items-center gap-10 pr-10 text-5xl md:text-7xl font-bold uppercase tracking-tighter text-transparent [-webkit-text-stroke:1px_rgba(244,241,234,0.4)]"
+            className="flex items-center gap-10 pr-10 text-5xl font-bold tracking-tighter text-transparent uppercase [-webkit-text-stroke:1px_rgba(244,241,234,0.4)] md:text-7xl"
           >
             {w}
             <Asterisk className="text-lime" size={40} strokeWidth={2.5} />

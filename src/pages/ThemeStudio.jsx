@@ -17,9 +17,14 @@ import { useTheme, ensureFont } from "../context/ThemeContext";
 import { motionPresets } from "../theme/presets";
 import { contrast, luminance } from "../theme/color";
 
-function Block({ title, note, children }) {
+const inputClass =
+  "w-full rounded-xl border border-white/15 bg-transparent px-4 py-2.5 text-sm outline-none focus:border-lime";
+
+function Block({ title, note, className = "", children }) {
   return (
-    <div className="rounded-3xl border border-white/10 bg-white/[0.02] p-6">
+    <div
+      className={`min-w-0 rounded-3xl border border-white/10 bg-white/[0.02] p-5 sm:p-6 ${className}`}
+    >
       <p className="label mb-2">{title}</p>
       <p className="mb-5 text-sm text-paper/60">{note}</p>
       {children}
@@ -27,11 +32,37 @@ function Block({ title, note, children }) {
   );
 }
 
-const inputCls =
-  "w-full rounded-xl border border-white/15 bg-transparent px-4 py-2.5 text-sm outline-none focus:border-lime";
+/* ---------- Mini preview (mobile only, stays on screen while you edit) ---------- */
+function MiniPreview() {
+  const { colors, motion: preset } = useTheme();
+
+  return (
+    <div className="sticky top-[76px] z-30 flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-ink/85 px-4 py-3 backdrop-blur-md lg:hidden">
+      <div className="min-w-0">
+        <p className="truncate text-xl leading-none font-bold">Aa Motion</p>
+        <p className="label mt-1 truncate">{preset.name} motion</p>
+      </div>
+
+      <div className="flex shrink-0 items-center gap-3">
+        <div className="flex">
+          {[colors.ink, colors.paper, colors.accent].map((c, i) => (
+            <span
+              key={i}
+              style={{ background: c }}
+              className="-ml-1.5 h-6 w-6 rounded-full border border-white/25 first:ml-0"
+            />
+          ))}
+        </div>
+        <span className="rounded-full bg-lime px-4 py-2 text-sm font-bold text-ink">
+          Button
+        </span>
+      </div>
+    </div>
+  );
+}
 
 /* ---------- Palette ---------- */
-function PaletteBlock() {
+function PaletteBlock({ className }) {
   const t = useTheme();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(null);
@@ -67,14 +98,15 @@ function PaletteBlock() {
 
   return (
     <Block
+      className={className}
       title="01 · Palette"
       note="Three tokens drive the whole UI: background, text and accent. Everything else (borders, glows, muted text) is derived from them with opacity."
     >
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-2">
         {t.allPalettes.map((p) => {
           const on = t.palette.id === p.id && !editing;
           return (
-            <div key={p.id} className="relative">
+            <div key={p.id} className="relative min-w-0">
               <button
                 onClick={() => pick(p.id)}
                 className={`w-full rounded-2xl border p-3 text-left transition-colors ${
@@ -82,23 +114,21 @@ function PaletteBlock() {
                 }`}
               >
                 <div className="mb-2 flex">
-                  {[p.colors.ink, p.colors.paper, p.colors.accent].map(
-                    (c, i) => (
-                      <span
-                        key={i}
-                        style={{ background: c }}
-                        className="-ml-1.5 h-6 w-6 rounded-full border border-white/25 first:ml-0"
-                      />
-                    ),
-                  )}
+                  {[p.colors.ink, p.colors.paper, p.colors.accent].map((c, i) => (
+                    <span
+                      key={i}
+                      style={{ background: c }}
+                      className="-ml-1.5 h-6 w-6 rounded-full border border-white/25 first:ml-0"
+                    />
+                  ))}
                 </div>
-                <p className="text-sm font-bold">{p.name}</p>
+                <p className="truncate pr-6 text-sm font-bold">{p.name}</p>
               </button>
               {p.custom && (
                 <button
                   onClick={() => t.removePalette(p.id)}
                   aria-label="Delete palette"
-                  className="absolute right-2 top-2 rounded-full p-1.5 text-paper/50 hover:text-lime"
+                  className="absolute right-1 bottom-2 rounded-full p-2 text-paper/50 hover:text-lime"
                 >
                   <Trash2 size={14} />
                 </button>
@@ -111,7 +141,7 @@ function PaletteBlock() {
       {!editing ? (
         <button
           onClick={open}
-          className="label mt-5 flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 transition-colors hover:border-lime hover:text-lime"
+          className="label mt-5 flex items-center gap-2 rounded-full border border-white/15 px-4 py-2.5 transition-colors hover:border-lime hover:text-lime"
         >
           <Plus size={14} /> Create your own
         </button>
@@ -122,17 +152,15 @@ function PaletteBlock() {
             ["paper", "Text"],
             ["accent", "Accent"],
           ].map(([k, l]) => (
-            <label key={k} className="flex items-center justify-between gap-3">
+            <label key={k} className="flex flex-wrap items-center justify-between gap-3">
               <span className="label">{l}</span>
               <span className="flex items-center gap-2">
-                <span className="font-mono text-xs text-paper/60">
-                  {draft[k]}
-                </span>
+                <span className="font-mono text-xs text-paper/60">{draft[k]}</span>
                 <input
                   type="color"
                   value={draft[k]}
                   onChange={(e) => change(k, e.target.value)}
-                  className="h-9 w-12 cursor-pointer rounded-md border border-white/20 bg-transparent p-0.5"
+                  className="h-10 w-14 cursor-pointer rounded-md border border-white/20 bg-transparent p-0.5"
                 />
               </span>
             </label>
@@ -141,9 +169,9 @@ function PaletteBlock() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Palette name"
-            className={inputCls}
+            className={inputClass}
           />
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button
               onClick={save}
               className="flex items-center gap-2 rounded-full bg-lime px-5 py-2.5 text-sm font-bold text-ink"
@@ -164,7 +192,7 @@ function PaletteBlock() {
 }
 
 /* ---------- Fonts ---------- */
-function FontBlock() {
+function FontBlock({ className }) {
   const t = useTheme();
   const [heading, setHeading] = useState("");
   const [body, setBody] = useState("");
@@ -192,12 +220,13 @@ function FontBlock() {
 
   return (
     <Block
+      className={className}
       title="02 · Fonts"
       note="A font pair is a heading font plus a body font. Contrast between them (serif with sans) gives personality, while one family keeps it clean."
     >
       <div className="space-y-3">
         {t.allFonts.map((f) => (
-          <div key={f.id} className="relative">
+          <div key={f.id} className="relative min-w-0">
             <button
               onClick={() => t.setFontId(f.id)}
               className={`w-full rounded-2xl border p-4 text-left transition-colors ${
@@ -208,13 +237,13 @@ function FontBlock() {
             >
               <span
                 style={{ fontFamily: `"${f.heading}", sans-serif` }}
-                className="block text-2xl font-bold leading-tight"
+                className="block truncate pr-8 text-2xl leading-tight font-bold"
               >
                 Aa Motion
               </span>
               <span
                 style={{ fontFamily: `"${f.body}", sans-serif` }}
-                className="block text-sm text-paper/60"
+                className="block truncate pr-8 text-sm text-paper/60"
               >
                 {f.name}
               </span>
@@ -223,7 +252,7 @@ function FontBlock() {
               <button
                 onClick={() => t.removeFont(f.id)}
                 aria-label="Delete font pair"
-                className="absolute right-3 top-3 rounded-full p-1.5 text-paper/50 hover:text-lime"
+                className="absolute top-2 right-2 rounded-full p-2 text-paper/50 hover:text-lime"
               >
                 <Trash2 size={14} />
               </button>
@@ -238,13 +267,13 @@ function FontBlock() {
           value={heading}
           onChange={(e) => setHeading(e.target.value)}
           placeholder="Heading font, e.g. Outfit"
-          className={inputCls}
+          className={inputClass}
         />
         <input
           value={body}
           onChange={(e) => setBody(e.target.value)}
-          placeholder="Body font (optional, defaults to heading)"
-          className={inputCls}
+          placeholder="Body font (optional)"
+          className={inputClass}
         />
         {error && <p className="text-sm text-lime">{error}</p>}
         <button
@@ -260,10 +289,12 @@ function FontBlock() {
 }
 
 /* ---------- Motion ---------- */
-function MotionBlock() {
+function MotionBlock({ className }) {
   const t = useTheme();
+
   return (
     <Block
+      className={className}
       title="03 · Motion personality"
       note="Springs have no fixed duration, so stiffness and damping set the feel. High stiffness is fast, low damping bounces."
     >
@@ -299,17 +330,10 @@ const cards = [
 
 function Preview({ replay }) {
   const { motion: m } = useTheme();
-  const list = {
-    hidden: {},
-    show: { transition: { staggerChildren: m.stagger } },
-  };
+  const list = { hidden: {}, show: { transition: { staggerChildren: m.stagger } } };
   const rise = {
     hidden: { opacity: 0, y: 30 },
-    show: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: m.duration, ease: m.ease },
-    },
+    show: { opacity: 1, y: 0, transition: { duration: m.duration, ease: m.ease } },
   };
   const pop = {
     hidden: { opacity: 0, scale: 0.8 },
@@ -322,21 +346,20 @@ function Preview({ replay }) {
       variants={list}
       initial="hidden"
       animate="show"
-      className="rounded-3xl border border-white/10 p-8 md:p-10"
+      className="rounded-3xl border border-white/10 p-6 sm:p-8 md:p-10"
     >
       <motion.p variants={rise} className="label mb-4 flex items-center gap-2">
-        <span className="inline-block h-2 w-2 rounded-full bg-lime" /> Live
-        preview
+        <span className="inline-block h-2 w-2 rounded-full bg-lime" /> Live preview
       </motion.p>
       <motion.h2
         variants={rise}
-        className="text-4xl font-bold leading-[1.05] tracking-tight md:text-6xl"
+        className="text-3xl leading-[1.05] font-bold tracking-tight sm:text-4xl md:text-6xl"
       >
         Build something <span className="text-lime">people remember</span>
       </motion.h2>
       <motion.p variants={rise} className="mt-4 max-w-md text-paper/60">
-        This is your theme on a real landing page. Change a palette, font or
-        motion style and watch it update.
+        This is your theme on a real landing page. Change a palette, font or motion style
+        and watch it update.
       </motion.p>
       <motion.div variants={rise} className="mt-6 flex flex-wrap gap-3">
         <motion.button
@@ -370,7 +393,7 @@ function Preview({ replay }) {
 }
 
 /* ---------- Contrast ---------- */
-function ContrastBlock() {
+function ContrastBlock({ className }) {
   const { colors: c } = useTheme();
   const checks = [
     ["Text on background", c.paper, c.ink, 4.5],
@@ -381,6 +404,7 @@ function ContrastBlock() {
 
   return (
     <Block
+      className={className}
       title="04 · Accessibility check"
       note="WCAG asks for 4.5:1 on body text and 3:1 on large text and UI. A pretty palette that fails this is hard to read."
     >
@@ -389,13 +413,10 @@ function ContrastBlock() {
           const ratio = contrast(fg, bg);
           const pass = ratio >= min;
           return (
-            <div
-              key={label}
-              className="flex items-center justify-between gap-3"
-            >
+            <div key={label} className="flex items-center justify-between gap-3">
               <span className="text-sm">{label}</span>
               <span
-                className={`flex items-center gap-2 font-mono text-sm ${
+                className={`flex shrink-0 items-center gap-2 font-mono text-sm ${
                   pass ? "text-lime" : "text-paper/60"
                 }`}
               >
@@ -409,8 +430,8 @@ function ContrastBlock() {
       {lightBg && (
         <p className="mt-4 flex gap-2 text-sm text-paper/60">
           <TriangleAlert size={16} className="mt-0.5 shrink-0" />
-          Light backgrounds are not fully supported yet. Borders and overlays
-          still assume a dark background.
+          Light backgrounds are not fully supported yet. Borders and overlays still assume
+          a dark background.
         </p>
       )}
     </Block>
@@ -418,7 +439,7 @@ function ContrastBlock() {
 }
 
 /* ---------- Export ---------- */
-function ExportBlock() {
+function ExportBlock({ className }) {
   const { colors: c, font: f, motion: m } = useTheme();
   const [tab, setTab] = useState("css");
   const [copied, setCopied] = useState(false);
@@ -470,7 +491,7 @@ function ExportBlock() {
   };
 
   return (
-    <Block title="05 · Export" note={notes[tab]}>
+    <Block className={className} title="05 · Export" note={notes[tab]}>
       <div className="mb-4 flex flex-wrap gap-2">
         {[
           ["css", "Tailwind CSS"],
@@ -480,7 +501,7 @@ function ExportBlock() {
           <button
             key={id}
             onClick={() => setTab(id)}
-            className={`label rounded-full border px-3 py-1.5 transition-colors ${
+            className={`label rounded-full border px-3 py-2 transition-colors ${
               tab === id
                 ? "border-lime bg-lime !text-ink"
                 : "border-white/15 hover:border-white/40"
@@ -490,7 +511,7 @@ function ExportBlock() {
           </button>
         ))}
       </div>
-      <pre className="overflow-x-auto rounded-2xl border border-white/10 bg-black/30 p-4 font-mono text-xs leading-relaxed">
+      <pre className="max-w-full overflow-x-auto rounded-2xl border border-white/10 bg-black/30 p-4 font-mono text-xs leading-relaxed">
         {outputs[tab]}
       </pre>
       <button
@@ -514,12 +535,12 @@ export default function ThemeStudio() {
   }, [t.motionId]);
 
   return (
-    <main className="px-6 pb-24 pt-32 md:px-16">
-      <div className="mb-12">
+    <main className="px-6 pt-28 pb-24 md:px-16 lg:pt-32">
+      <header className="mb-8 lg:mb-12">
         <p className="label mb-4">
           <span className="text-lime">Module 01</span> — Theme
         </p>
-        <h1 className="text-5xl font-bold leading-[1.02] tracking-tight md:text-7xl">
+        <h1 className="text-4xl leading-[1.02] font-bold tracking-tight sm:text-5xl md:text-7xl">
           Theme studio
         </h1>
         <p className="mt-4 max-w-xl text-lg text-paper/60">
@@ -528,33 +549,36 @@ export default function ThemeStudio() {
         </p>
         <button
           onClick={t.reset}
-          className="label mt-6 flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 transition-colors hover:border-lime hover:text-lime"
+          className="label mt-6 flex items-center gap-2 rounded-full border border-white/15 px-4 py-2.5 transition-colors hover:border-lime hover:text-lime"
         >
           <RotateCcw size={14} /> Reset to default
         </button>
-      </div>
+      </header>
 
-      <div className="grid gap-6 lg:grid-cols-[400px_1fr]">
-        <div className="space-y-6">
-          <PaletteBlock />
-          <FontBlock />
-          <MotionBlock />
+      {/* Mobile: one column, reordered with `order`. Desktop: controls left, output right. */}
+      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[400px_minmax(0,1fr)] lg:items-start">
+        <MiniPreview />
+
+        <div className="min-w-0 max-lg:contents lg:space-y-6">
+          <PaletteBlock className="max-lg:order-2" />
+          <FontBlock className="max-lg:order-2" />
+          <MotionBlock className="max-lg:order-2" />
         </div>
 
-        <div className="space-y-6 lg:sticky lg:top-24 lg:self-start">
-          <div>
+        <div className="no-scrollbar min-w-0 max-lg:contents lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:space-y-6 lg:overflow-y-auto lg:pr-1">
+          <div className="min-w-0 max-lg:order-3">
             <div className="mb-3 flex justify-end">
               <button
                 onClick={() => setReplay((r) => r + 1)}
-                className="label flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 transition-colors hover:border-lime hover:text-lime"
+                className="label flex items-center gap-2 rounded-full border border-white/15 px-4 py-2.5 transition-colors hover:border-lime hover:text-lime"
               >
                 <Play size={14} /> Replay
               </button>
             </div>
             <Preview replay={replay} />
           </div>
-          <ContrastBlock />
-          <ExportBlock />
+          <ContrastBlock className="max-lg:order-4" />
+          <ExportBlock className="max-lg:order-5" />
         </div>
       </div>
     </main>

@@ -6,7 +6,7 @@ export default function MotionControl() {
   const { reduced, setReduced } = useMotionPrefs();
 
   return (
-    <section id="control" className="px-6 md:px-16 pt-32 pb-16">
+    <section id="control" className="px-6 pt-32 pb-16 md:px-16">
       <SectionHeader
         index="06"
         title="Motion control"
@@ -22,7 +22,7 @@ export default function MotionControl() {
             aria-pressed={reduced}
             aria-label="Toggle reduced motion"
             className={`flex h-16 w-32 items-center rounded-full p-2 transition-colors duration-300 ${
-              reduced ? "bg-lime justify-end" : "bg-white/10 justify-start"
+              reduced ? "justify-end bg-lime" : "justify-start bg-white/10"
             }`}
           >
             <motion.span

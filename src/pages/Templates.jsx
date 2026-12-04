@@ -1,5 +1,6 @@
+import { useRef } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "motion/react";
+import { motion, useInView } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 import { templates } from "../data/templates";
 import { useMotionTheme } from "../hooks/useMotionTheme";
@@ -7,19 +8,27 @@ import { useMotionTheme } from "../hooks/useMotionTheme";
 const THUMB_SCALE = 0.3;
 
 function Thumbnail({ Component }) {
+  const ref = useRef(null);
+  const visible = useInView(ref, { once: true, margin: "200px" });
+
   return (
-    <div className="relative h-56 overflow-hidden border-b border-paper/10 bg-ink">
-      <div
-        ref={(el) => el?.setAttribute("inert", "")} // not focusable or clickable
-        style={{
-          width: 1200,
-          transform: `scale(${THUMB_SCALE})`,
-          transformOrigin: "top left",
-        }}
-        className="pointer-events-none absolute top-0 left-0"
-      >
-        <Component />
-      </div>
+    <div
+      ref={ref}
+      className="relative h-56 overflow-hidden border-b border-paper/10 bg-ink"
+    >
+      {visible && (
+        <div
+          ref={(el) => el?.setAttribute("inert", "")} // not focusable or clickable
+          style={{
+            width: 1200,
+            transform: `scale(${THUMB_SCALE})`,
+            transformOrigin: "top left",
+          }}
+          className="pointer-events-none absolute top-0 left-0"
+        >
+          <Component />
+        </div>
+      )}
     </div>
   );
 }
@@ -33,7 +42,7 @@ export default function Templates() {
         <p className="label mb-4">
           <span className="text-accent">Module 03</span> — Templates
         </p>
-        <h1 className="text-5xl leading-[1.02] font-bold tracking-tight md:text-7xl">
+        <h1 className="text-4xl leading-[1.02] font-bold tracking-tight sm:text-5xl md:text-7xl">
           Templates
         </h1>
         <p className="mt-4 max-w-xl text-lg text-paper/60">
@@ -42,7 +51,7 @@ export default function Templates() {
         </p>
       </header>
 
-      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-2 xl:grid-cols-3">
         {templates.map((t, i) => (
           <motion.div
             key={t.id}

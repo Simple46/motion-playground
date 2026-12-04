@@ -1,13 +1,21 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
+import RouteMeta from "./components/RouteMeta";
+import RouteFallback from "./components/RouteFallback";
+import ErrorBoundary from "./components/ErrorBoundary";
+import OfflineGate from "./components/offline/OfflineGate";
 import Showcase from "./pages/Showcase";
-import ThemeStudio from "./pages/ThemeStudio";
-import Components from "./pages/Components";
-import Templates from "./pages/Templates";
-import TemplateView from "./pages/TemplateView";
 import { PageTransitionProvider } from "./context/PageTransition";
+
+const ThemeStudio = lazy(() => import("./pages/ThemeStudio"));
+const Components = lazy(() => import("./pages/Components"));
+const Templates = lazy(() => import("./pages/Templates"));
+const TemplateView = lazy(() => import("./pages/TemplateView"));
+const SpringPlayground = lazy(() => import("./pages/SpringPlayground"));
+const Offline = lazy(() => import("./pages/Offline"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -20,18 +28,31 @@ function ScrollToTop() {
 }
 
 export default function App() {
+  const { pathname } = useLocation();
+
   return (
     <PageTransitionProvider>
       <ScrollToTop />
+      <RouteMeta />
       <Navbar />
-      <Routes>
-        <Route path="/" element={<Showcase />} />
-        <Route path="/theme" element={<ThemeStudio />} />
-        <Route path="/components" element={<Components />} />
-        <Route path="/templates" element={<Templates />} />
-        <Route path="/templates/:id" element={<TemplateView />} />
-      </Routes>
+
+      <ErrorBoundary key={pathname}>
+        <Suspense fallback={<RouteFallback />}>
+          <Routes>
+            <Route path="/" element={<Showcase />} />
+            <Route path="/theme" element={<ThemeStudio />} />
+            <Route path="/components" element={<Components />} />
+            <Route path="/templates" element={<Templates />} />
+            <Route path="/templates/:id" element={<TemplateView />} />
+            <Route path="/playground" element={<SpringPlayground />} />
+            <Route path="/offline" element={<Offline />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
+      </ErrorBoundary>
+
       <Footer />
+      <OfflineGate />
     </PageTransitionProvider>
   );
 }

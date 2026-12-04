@@ -84,10 +84,7 @@ function Content() {
           ["842", "Likes"],
           ["64", "Shares"],
         ].map(([n, l]) => (
-          <div
-            key={l}
-            className="rounded-xl border border-white/10 py-3 text-center"
-          >
+          <div key={l} className="rounded-xl border border-white/10 py-3 text-center">
             <p className="font-mono text-lg font-bold">{n}</p>
             <p className="label">{l}</p>
           </div>
@@ -155,7 +152,7 @@ function Tabs() {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -24 }}
             transition={{ duration: 0.25 }}
-            className="text-2xl font-bold leading-snug"
+            className="text-2xl leading-snug font-bold"
           >
             {current.text}
           </motion.p>
@@ -183,7 +180,7 @@ export default function Loading() {
   }, [inView]);
 
   return (
-    <section id="loading" className="px-6 md:px-16 py-32">
+    <section id="loading" className="px-6 py-32 md:px-16">
       <SectionHeader
         index="04"
         title="Loading & transitions"

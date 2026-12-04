@@ -6,6 +6,7 @@ import LayoutCards from "../components/LayoutCards";
 import Loading from "../components/Loading";
 import Physics from "../components/Physics";
 import MotionControl from "../components/MotionControl";
+import MotionSwitcher from "../components/MotionSwitcher";
 
 export default function Showcase() {
   return (
@@ -15,13 +16,11 @@ export default function Showcase() {
       <MicroInteractions />
       <ScrollMotion />
       <LayoutCards />
-      <Marquee
-        reverse
-        words={["Drag", "Morph", "Reveal", "Transition", "Respond"]}
-      />
+      <Marquee reverse words={["Drag", "Morph", "Reveal", "Transition", "Respond"]} />
       <Loading />
       <Physics />
       <MotionControl />
+      <MotionSwitcher />
     </main>
   );
 }

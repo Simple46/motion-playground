@@ -2,35 +2,36 @@ import { useRef, useState } from "react";
 import { motion } from "motion/react";
 import { RotateCcw, Magnet } from "lucide-react";
 import SectionHeader from "./SectionHeader";
+import { useMotionTheme } from "../hooks/useMotionTheme";
 
 const objects = [
-  { left: "12%", top: "20%", cls: "h-24 w-24 rounded-full bg-lime" },
+  { left: "12%", top: "20%", className: "h-24 w-24 rounded-full bg-accent" },
   {
     left: "38%",
     top: "55%",
-    cls: "h-20 w-32 rounded-full border-2 border-paper/50",
+    className: "h-20 w-32 rounded-full border-2 border-paper/50",
   },
-  { left: "62%", top: "18%", cls: "h-24 w-24 rounded-3xl bg-paper" },
+  { left: "62%", top: "18%", className: "h-24 w-24 rounded-3xl bg-paper" },
   {
     left: "78%",
     top: "56%",
-    cls: "h-24 w-24 bg-lime",
+    className: "h-24 w-24 bg-accent",
     style: { clipPath: "polygon(50% 0, 100% 100%, 0 100%)" },
   },
-  {
-    left: "25%",
-    top: "68%",
-    cls: "h-16 w-16 rounded-2xl border-2 border-lime",
-  },
+  { left: "25%", top: "68%", className: "h-16 w-16 rounded-2xl border-2 border-accent" },
 ];
 
+const buttonClass =
+  "label flex items-center gap-2 rounded-full border px-4 py-2 transition-colors";
+
 export default function Physics() {
+  const { spring, config, stagger } = useMotionTheme();
   const area = useRef(null);
   const [resetKey, setResetKey] = useState(0);
   const [snap, setSnap] = useState(false);
 
   return (
-    <section id="physics" className="px-6 md:px-16 py-32">
+    <section id="physics" className="px-6 py-32 md:px-16">
       <SectionHeader
         index="05"
         title="Drag & physics"
@@ -40,17 +41,17 @@ export default function Physics() {
       <div className="mb-4 flex gap-3">
         <button
           onClick={() => setResetKey((k) => k + 1)}
-          className="label flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 transition-colors hover:border-lime hover:text-lime"
+          className={`${buttonClass} border-white/15 hover:border-accent hover:text-accent`}
         >
           <RotateCcw size={14} /> Reset
         </button>
         <button
           onClick={() => setSnap((s) => !s)}
           aria-pressed={snap}
-          className={`label flex items-center gap-2 rounded-full border px-4 py-2 transition-colors ${
+          className={`${buttonClass} ${
             snap
-              ? "border-lime bg-lime !text-ink"
-              : "border-white/15 hover:border-lime hover:text-lime"
+              ? "border-accent bg-accent !text-ink"
+              : "border-white/15 hover:border-accent hover:text-accent"
           }`}
         >
           <Magnet size={14} /> Snap back {snap ? "on" : "off"}
@@ -63,26 +64,29 @@ export default function Physics() {
       >
         <p className="label absolute bottom-4 left-6">Drag area</p>
 
-        {objects.map((o, i) => (
+        {objects.map((obj, i) => (
           <motion.div
             key={`${resetKey}-${i}`}
             drag
             dragConstraints={area}
             dragElastic={0.55}
             dragSnapToOrigin={snap}
-            dragTransition={{ bounceStiffness: 400, bounceDamping: 14 }}
-            initial={{ scale: 0, rotate: -90, opacity: 0 }}
-            animate={{ scale: 1, rotate: 0, opacity: 1 }}
-            transition={{
-              type: "spring",
-              stiffness: 200,
-              damping: 14,
-              delay: i * 0.08,
+            dragTransition={{
+              bounceStiffness: config.stiffness,
+              bounceDamping: config.damping,
             }}
+            initial={{ scale: 0, rotate: -90, opacity: 0 }}
+            animate={{
+              scale: 1,
+              rotate: 0,
+              opacity: 1,
+              transition: { ...spring, delay: i * stagger },
+            }}
+            transition={spring}
             whileHover={{ scale: 1.06 }}
             whileDrag={{ scale: 1.15, zIndex: 10 }}
-            style={{ left: o.left, top: o.top, ...o.style }}
-            className={`absolute cursor-grab touch-none active:cursor-grabbing ${o.cls}`}
+            style={{ left: obj.left, top: obj.top, ...obj.style }}
+            className={`absolute cursor-grab touch-none active:cursor-grabbing ${obj.className}`}
           />
         ))}
       </div>

@@ -13,14 +13,12 @@ export function MotionPrefsProvider({ children }) {
   const [reduced, setReduced] = useState(
     () =>
       typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
   );
 
   return (
     <MotionPrefsContext.Provider value={{ reduced, setReduced }}>
-      <MotionConfig reducedMotion={reduced ? "always" : "never"}>
-        {children}
-      </MotionConfig>
+      <MotionConfig reducedMotion={reduced ? "always" : "never"}>{children}</MotionConfig>
     </MotionPrefsContext.Provider>
   );
 }

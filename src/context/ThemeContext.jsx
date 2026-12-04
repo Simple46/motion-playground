@@ -37,13 +37,11 @@ export async function ensureFont(name) {
   const fam = encodeURIComponent(name).replace(/%20/g, "+");
   try {
     await addLink(
-      `https://fonts.googleapis.com/css2?family=${fam}:wght@400;500;700&display=swap`,
+      `https://fonts.googleapis.com/css2?family=${fam}:wght@400;500;700&display=swap`
     );
   } catch {
     // some fonts only ship one weight, retry without the weight list
-    await addLink(
-      `https://fonts.googleapis.com/css2?family=${fam}&display=swap`,
-    );
+    await addLink(`https://fonts.googleapis.com/css2?family=${fam}&display=swap`);
   }
   loaded.add(name);
 }

@@ -5,11 +5,13 @@ const links = [
   { to: "/", label: "Showcase" },
   { to: "/theme", label: "Theme" },
   { to: "/components", label: "Components" },
+  { to: "/templates", label: "Templates" },
+  { to: "/playground", label: "Springs" },
 ];
 
 export default function Footer() {
   return (
-    <footer className="border-t border-paper/10 px-6 py-12 md:px-16">
+    <footer className="border-t border-paper/10 px-6 pt-12 pb-28 md:px-16">
       <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
         <div>
           <p className="text-2xl font-bold tracking-tight">Motion Playground</p>

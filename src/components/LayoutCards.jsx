@@ -45,7 +45,7 @@ export default function LayoutCards() {
   }, []);
 
   return (
-    <section id="layout" className="px-6 md:px-16 py-32">
+    <section id="layout" className="px-6 py-32 md:px-16">
       <SectionHeader
         index="03"
         title="Layout transformation"
@@ -82,10 +82,7 @@ export default function LayoutCards() {
 
       <AnimatePresence>
         {current && (
-          <div
-            key="modal"
-            className="fixed inset-0 z-[60] grid place-items-center p-4"
-          >
+          <div key="modal" className="fixed inset-0 z-[60] grid place-items-center p-4">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -102,15 +99,12 @@ export default function LayoutCards() {
               <button
                 onClick={() => setActive(null)}
                 aria-label="Close"
-                className="absolute right-6 top-6 rounded-full border border-white/15 p-2 hover:border-lime hover:text-lime transition-colors"
+                className="absolute top-6 right-6 rounded-full border border-white/15 p-2 transition-colors hover:border-lime hover:text-lime"
               >
                 <X size={18} />
               </button>
 
-              <motion.div
-                layoutId={`icon-${current.id}`}
-                className="mb-16 w-fit"
-              >
+              <motion.div layoutId={`icon-${current.id}`} className="mb-16 w-fit">
                 <current.icon className="text-lime" size={44} />
               </motion.div>
 
