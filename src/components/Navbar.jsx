@@ -1,6 +1,6 @@
 import { motion } from "motion/react";
 import { Link, useLocation } from "react-router-dom";
-import { LayoutGrid, Palette } from "lucide-react";
+import { LayoutGrid, LayoutTemplate, Palette } from "lucide-react";
 import { useGoTo } from "../context/PageTransition";
 
 const sections = [
@@ -15,6 +15,7 @@ const sections = [
 const routes = [
   { to: "/theme", label: "Theme", icon: Palette },
   { to: "/components", label: "Components", icon: LayoutGrid },
+  { to: "/templates", label: "Templates", icon: LayoutTemplate },
 ];
 
 const linkClass =
@@ -66,7 +67,7 @@ export default function Navbar() {
           key={to}
           to={to}
           className={`${linkClass} flex items-center gap-1.5 ${
-            pathname === to ? "!text-accent" : ""
+            pathname.startsWith(to) ? "!text-accent" : ""
           }`}
         >
           <Icon size={12} /> {label}

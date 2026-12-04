@@ -5,6 +5,8 @@ import Footer from "./components/Footer";
 import Showcase from "./pages/Showcase";
 import ThemeStudio from "./pages/ThemeStudio";
 import Components from "./pages/Components";
+import Templates from "./pages/Templates";
+import TemplateView from "./pages/TemplateView";
 import { PageTransitionProvider } from "./context/PageTransition";
 
 function ScrollToTop() {
@@ -26,6 +28,8 @@ export default function App() {
         <Route path="/" element={<Showcase />} />
         <Route path="/theme" element={<ThemeStudio />} />
         <Route path="/components" element={<Components />} />
+        <Route path="/templates" element={<Templates />} />
+        <Route path="/templates/:id" element={<TemplateView />} />
       </Routes>
       <Footer />
     </PageTransitionProvider>
