@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 /* eslint-disable react-refresh/only-export-components */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Gauge, Layers, Zap } from "lucide-react";
@@ -33,6 +34,7 @@ import rollingSource from "../components/kit/RollingNumber.jsx?raw";
 import stepperSource from "../components/kit/Stepper.jsx?raw";
 import spotlightSource from "../components/kit/SpotlightCard.jsx?raw";
 import scrambleSource from "../components/kit/TextScramble.jsx?raw";
+import { motionKit } from "./kitMotion";
 
 export const categories = [
   "All",
@@ -40,6 +42,7 @@ export const categories = [
   "Feedback",
   "Interaction",
   "Effects",
+  "Navigation",
   "Layout",
   "Scroll & data",
 ];
@@ -348,7 +351,7 @@ function CounterDemo() {
 }
 
 /* ---------- Registry ---------- */
-export const kit = [
+const baseKit = [
   {
     id: "fly-to-cart",
     category: "Commerce",
@@ -563,3 +566,5 @@ export const kit = [
     ],
   },
 ];
+
+export const kit = [...motionKit, ...baseKit];

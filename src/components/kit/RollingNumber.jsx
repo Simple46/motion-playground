@@ -22,13 +22,20 @@ function Digit({ digit, spring }) {
   );
 }
 
-export default function RollingNumber({ value, prefix = "", className = "" }) {
+// minDigits: pad with leading zeros (2 gives 05 instead of 5)
+export default function RollingNumber({
+  value,
+  prefix = "",
+  minDigits = 1,
+  className = "",
+}) {
   const { spring } = useMotionTheme();
-  const chars = value.toLocaleString("en-US").split("");
+  const text = value.toLocaleString("en-US", { minimumIntegerDigits: minDigits });
+  const chars = text.split("");
 
   return (
     <span
-      aria-label={`${prefix}${value.toLocaleString("en-US")}`}
+      aria-label={`${prefix}${text}`}
       className={`inline-flex items-center leading-none tabular-nums ${className}`}
     >
       {prefix && <span aria-hidden>{prefix}</span>}

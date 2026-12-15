@@ -1,12 +1,63 @@
 import SaasTemplate from "../templates/SaasTemplate";
 import PortfolioTemplate from "../templates/PortfolioTemplate";
 import EventTemplate from "../templates/EventTemplate";
+import LinkBioTemplate from "../templates/LinkBioTemplate";
+import WaitlistTemplate from "../templates/WaitlistTemplate";
+import CourseTemplate from "../templates/CourseTemplate";
 
 import saasSource from "../templates/SaasTemplate.jsx?raw";
 import portfolioSource from "../templates/PortfolioTemplate.jsx?raw";
 import eventSource from "../templates/EventTemplate.jsx?raw";
+import linkBioSource from "../templates/LinkBioTemplate.jsx?raw";
+import waitlistSource from "../templates/WaitlistTemplate.jsx?raw";
+import courseSource from "../templates/CourseTemplate.jsx?raw";
 
 export const templates = [
+  {
+    id: "linkbase",
+    name: "Linkbase",
+    type: "Link in bio",
+    blurb:
+      "A creator page with glowing link cards and a menu that blooms from one button.",
+    tags: ["Profile", "Links", "Menu", "Featured"],
+    uses: ["Reveal", "SpotlightCard", "MorphMenu", "TextScramble"],
+    file: "templates/LinkBioTemplate.jsx",
+    source: linkBioSource,
+    Component: LinkBioTemplate,
+  },
+  {
+    id: "liftoff",
+    name: "Liftoff",
+    type: "Launch / waitlist",
+    blurb:
+      "A live countdown, a waitlist that celebrates with confetti, and rolling counters.",
+    tags: ["Countdown", "Waitlist", "Stats", "Features"],
+    uses: [
+      "Button",
+      "Reveal",
+      "Counter",
+      "RollingNumber",
+      "SpotlightCard",
+      "TextScramble",
+      "CheckLoader",
+      "Confetti",
+    ],
+    file: "templates/WaitlistTemplate.jsx",
+    source: waitlistSource,
+    Component: WaitlistTemplate,
+  },
+  {
+    id: "skillforge",
+    name: "Skillforge",
+    type: "Course page",
+    blurb:
+      "A course landing page with a rolling price, a roadmap stepper and an accordion syllabus.",
+    tags: ["Pricing", "Roadmap", "Curriculum", "FAQ"],
+    uses: ["Button", "Reveal", "Counter", "RollingNumber", "Accordion", "Stepper"],
+    file: "templates/CourseTemplate.jsx",
+    source: courseSource,
+    Component: CourseTemplate,
+  },
   {
     id: "saas",
     name: "Launchpad",

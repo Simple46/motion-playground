@@ -9,4 +9,7 @@
   <url><loc>https://motion-playground.vercel.app/templates/event</loc></url>
   <url><loc>https://motion-playground.vercel.app/playground</loc></url>
   <url><loc>https://motion-playground.vercel.app/offline</loc></url>
+    <url><loc>https://motion-playground.vercel.app/templates/linkbase</loc></url>
+  <url><loc>https://motion-playground.vercel.app/templates/liftoff</loc></url>
+  <url><loc>https://motion-playground.vercel.app/templates/skillforge</loc></url>
 </urlset>
