@@ -12,4 +12,11 @@
     <url><loc>https://motion-playground.vercel.app/templates/linkbase</loc></url>
   <url><loc>https://motion-playground.vercel.app/templates/liftoff</loc></url>
   <url><loc>https://motion-playground.vercel.app/templates/skillforge</loc></url>
+    <url><loc>https://motion-playground.vercel.app/lab</loc></url>
+  <url><loc>https://motion-playground.vercel.app/lab/split-flap</loc></url>
+  <url><loc>https://motion-playground.vercel.app/lab/pull-cord</loc></url>
+  <url><loc>https://motion-playground.vercel.app/lab/flashlight</loc></url>
+  <url><loc>https://motion-playground.vercel.app/lab/dock</loc></url>
+  <url><loc>https://motion-playground.vercel.app/lab/gooey-menu</loc></url>
+  <url><loc>https://motion-playground.vercel.app/lab/card-deck</loc></url>
 </urlset>

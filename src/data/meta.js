@@ -30,10 +30,22 @@ const pages = {
     title: "Offline game",
     description: "A tiny runner game that appears when your connection drops.",
   },
+    "/lab": {
+    title: "Animation lab",
+    description:
+      "Unusual, interactive animation experiments you can tweak live and copy: split-flap boards, pull cords, flashlights, docks and more.",
+  },
 };
 
 export function resolveMeta(pathname) {
   const path = pathname.replace(/\/+$/, "") || "/";
+
+    if (path.startsWith("/lab/")) {
+    return {
+      title: "Lab experiment",
+      description: "Tweak this animation experiment live and copy the code.",
+    };
+  }
 
   if (pages[path]) return pages[path];
   if (path.startsWith("/templates/")) {

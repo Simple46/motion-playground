@@ -14,6 +14,8 @@ const Components = lazy(() => import("./pages/Components"));
 const Templates = lazy(() => import("./pages/Templates"));
 const TemplateView = lazy(() => import("./pages/TemplateView"));
 const SpringPlayground = lazy(() => import("./pages/SpringPlayground"));
+const Lab = lazy(() => import("./pages/Lab"));
+const LabExperiment = lazy(() => import("./pages/LabExperiment"));
 const Offline = lazy(() => import("./pages/Offline"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
@@ -45,6 +47,8 @@ export default function App() {
             <Route path="/templates" element={<Templates />} />
             <Route path="/templates/:id" element={<TemplateView />} />
             <Route path="/playground" element={<SpringPlayground />} />
+            <Route path="/lab" element={<Lab />} />
+            <Route path="/lab/:id" element={<LabExperiment />} />
             <Route path="/offline" element={<Offline />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
