@@ -7,7 +7,7 @@ const links = [
   { to: "/components", label: "Components" },
   { to: "/templates", label: "Templates" },
   { to: "/playground", label: "Springs" },
-    { to: "/lab", label: "Lab" },
+  { to: "/lab", label: "Lab" },
 ];
 
 export default function Footer() {

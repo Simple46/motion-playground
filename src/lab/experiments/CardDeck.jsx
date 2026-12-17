@@ -1,16 +1,47 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "motion/react";
+import {
+  AnimatePresence,
+  animate,
+  motion,
+  useMotionValue,
+  useTransform,
+} from "motion/react";
 import { Heart, Sparkles, X } from "lucide-react";
 
 const VISIBLE = 4;
 
 const CARDS = [
-  { id: "a", title: "Aurora", note: "Soft gradients that drift", tone: "bg-accent text-ink" },
-  { id: "b", title: "Basalt", note: "Heavy, calm and dark", tone: "border border-paper/25 bg-ink text-paper" },
+  {
+    id: "a",
+    title: "Aurora",
+    note: "Soft gradients that drift",
+    tone: "bg-accent text-ink",
+  },
+  {
+    id: "b",
+    title: "Basalt",
+    note: "Heavy, calm and dark",
+    tone: "border border-paper/25 bg-ink text-paper",
+  },
   { id: "c", title: "Citrus", note: "Loud, bright and fast", tone: "bg-paper text-ink" },
-  { id: "d", title: "Drift", note: "Slow motion, long trails", tone: "border border-accent/40 bg-accent/25 text-paper" },
-  { id: "e", title: "Ember", note: "Warm glow, sharp edges", tone: "border border-paper/20 bg-paper/10 text-paper" },
-  { id: "f", title: "Flux", note: "Always changing shape", tone: "bg-gradient-to-br from-accent to-paper text-ink" },
+  {
+    id: "d",
+    title: "Drift",
+    note: "Slow motion, long trails",
+    tone: "border border-accent/40 bg-accent/25 text-paper",
+  },
+  {
+    id: "e",
+    title: "Ember",
+    note: "Warm glow, sharp edges",
+    tone: "border border-paper/20 bg-paper/10 text-paper",
+  },
+  {
+    id: "f",
+    title: "Flux",
+    note: "Always changing shape",
+    tone: "bg-gradient-to-br from-accent to-paper text-ink",
+  },
 ];
 
 // the card flies off towards the side it was swiped to
@@ -33,7 +64,12 @@ function DeckCard({ card, number, pos, fan, tilt, threshold, onSwipe }) {
 
   // where this card rests: stacked, or fanned out like a hand
   const place = fan
-    ? { x: (pos - mid) * 62, y: Math.abs(pos - mid) * 10, rotate: (pos - mid) * 9, scale: 1 }
+    ? {
+        x: (pos - mid) * 62,
+        y: Math.abs(pos - mid) * 10,
+        rotate: (pos - mid) * 9,
+        scale: 1,
+      }
     : {
         x: 0,
         y: pos * 14,
@@ -57,7 +93,8 @@ function DeckCard({ card, number, pos, fan, tilt, threshold, onSwipe }) {
         dragElastic={0.9}
         style={{ x, rotate }}
         onDragEnd={(_, info) => {
-          const flung = Math.abs(info.offset.x) > threshold || Math.abs(info.velocity.x) > 600;
+          const flung =
+            Math.abs(info.offset.x) > threshold || Math.abs(info.velocity.x) > 600;
           if (flung) onSwipe(info.offset.x >= 0 ? 1 : -1);
           else animate(x, 0, { type: "spring", stiffness: 300, damping: 24 });
         }}
@@ -94,7 +131,12 @@ function DeckCard({ card, number, pos, fan, tilt, threshold, onSwipe }) {
   );
 }
 
-export default function CardDeck({ threshold = 100, tilt = 4, fan = false, demo = false }) {
+export default function CardDeck({
+  threshold = 100,
+  tilt = 4,
+  fan = false,
+  demo = false,
+}) {
   const [queue, setQueue] = useState(() => CARDS.map((card) => ({ key: card.id, card })));
   const direction = useRef(1);
   const rounds = useRef(0);
@@ -105,7 +147,10 @@ export default function CardDeck({ threshold = 100, tilt = 4, fan = false, demo 
     rounds.current += 1;
     const round = rounds.current;
 
-    setQueue((q) => [...q.slice(1), { key: `${q[0].card.id}-${round}`, card: q[0].card }]);
+    setQueue((q) => [
+      ...q.slice(1),
+      { key: `${q[0].card.id}-${round}`, card: q[0].card },
+    ]);
   }, []);
 
   useEffect(() => {

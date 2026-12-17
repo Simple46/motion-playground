@@ -77,7 +77,9 @@ export default function Dock({ base = 48, magnify = 96, range = 150, demo = fals
 
   return (
     <div className="relative flex h-full w-full items-end justify-center bg-gradient-to-br from-accent/10 via-transparent to-paper/5 pb-8">
-      {!demo && <p className="label absolute top-6 left-1/2 -translate-x-1/2">Hover the dock</p>}
+      {!demo && (
+        <p className="label absolute top-6 left-1/2 -translate-x-1/2">Hover the dock</p>
+      )}
 
       <div
         ref={dockRef}

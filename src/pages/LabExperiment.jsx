@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Heart, Maximize2, Minimize2, RotateCcw } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Heart,
+  Maximize2,
+  Minimize2,
+  RotateCcw,
+} from "lucide-react";
 import CodeBlock from "../components/ui/CodeBlock";
 import Slider from "../components/ui/Slider";
 import ToggleRow from "../components/ui/ToggleRow";
@@ -43,7 +50,10 @@ function ExperimentView({ item }) {
           </Link>
           <div className="mb-3 flex flex-wrap gap-2">
             {item.tags.map((tag) => (
-              <span key={tag} className="label rounded-full border border-paper/10 px-3 py-1">
+              <span
+                key={tag}
+                className="label rounded-full border border-paper/10 px-3 py-1"
+              >
                 {tag}
               </span>
             ))}
@@ -67,8 +77,8 @@ function ExperimentView({ item }) {
 
       {reduced && (
         <p className="mb-4 text-sm text-paper/60">
-          Reduced motion is on, so some experiments will look still. Turn it off in the Control
-          section of the Showcase.
+          Reduced motion is on, so some experiments will look still. Turn it off in the
+          Control section of the Showcase.
         </p>
       )}
 
@@ -168,7 +178,10 @@ export default function LabExperiment() {
     return (
       <main className="px-6 pt-32 pb-24 md:px-16">
         <h1 className="text-4xl font-bold">Experiment not found</h1>
-        <Link to="/lab" className="mt-6 inline-block text-accent underline underline-offset-4">
+        <Link
+          to="/lab"
+          className="mt-6 inline-block text-accent underline underline-offset-4"
+        >
           Back to the lab
         </Link>
       </main>

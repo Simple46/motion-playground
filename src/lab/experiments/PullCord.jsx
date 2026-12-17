@@ -5,12 +5,18 @@ import { Lightbulb } from "lucide-react";
 const BASE = 90; // resting cord length (px)
 const MAX_PULL = 120;
 
-export default function PullCord({ threshold = 70, wobble = 8, glow = 260, demo = false }) {
+export default function PullCord({
+  threshold = 70,
+  wobble = 8,
+  glow = 260,
+  demo = false,
+}) {
   const [lit, setLit] = useState(false);
   const y = useMotionValue(0);
   const cordHeight = useTransform(y, (v) => BASE + v);
 
-  const release = () => animate(y, 0, { type: "spring", stiffness: 260, damping: wobble });
+  const release = () =>
+    animate(y, 0, { type: "spring", stiffness: 260, damping: wobble });
 
   const handleDragEnd = () => {
     if (y.get() >= threshold) setLit((on) => !on);

@@ -30,7 +30,9 @@ function Half({ char, part }) {
 
   return (
     <div
-      style={{ backgroundColor: "color-mix(in srgb, var(--color-paper) 14%, var(--color-ink))" }}
+      style={{
+        backgroundColor: "color-mix(in srgb, var(--color-paper) 14%, var(--color-ink))",
+      }}
       className={`relative h-full w-full overflow-hidden ${top ? "rounded-t-lg" : "rounded-b-lg"}`}
     >
       <div
@@ -121,7 +123,12 @@ function Flap({ target, flipTime, delay }) {
   );
 }
 
-export default function SplitFlap({ flipTime = 0.12, stagger = 0.03, auto = true, demo = false }) {
+export default function SplitFlap({
+  flipTime = 0.12,
+  stagger = 0.03,
+  auto = true,
+  demo = false,
+}) {
   const [index, setIndex] = useState(0);
   const cycle = auto || demo;
 

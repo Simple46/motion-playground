@@ -1,6 +1,12 @@
 import { motion } from "motion/react";
 import { Link, useLocation } from "react-router-dom";
-import { FlaskConical, LayoutGrid, LayoutTemplate, Palette, SlidersHorizontal } from "lucide-react";
+import {
+  FlaskConical,
+  LayoutGrid,
+  LayoutTemplate,
+  Palette,
+  SlidersHorizontal,
+} from "lucide-react";
 import { useGoTo } from "../context/PageTransition";
 
 const sections = [

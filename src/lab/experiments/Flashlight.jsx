@@ -32,7 +32,12 @@ function Scene({ dim }) {
   );
 }
 
-export default function Flashlight({ radius = 150, lag = 200, glow = true, demo = false }) {
+export default function Flashlight({
+  radius = 150,
+  lag = 200,
+  glow = true,
+  demo = false,
+}) {
   const stage = useRef(null);
   const touched = useRef(false);
   const reduced = useReducedMotion();

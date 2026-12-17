@@ -20,6 +20,8 @@ import flashlightSource from "../lab/experiments/Flashlight.jsx?raw";
 import dockSource from "../lab/experiments/Dock.jsx?raw";
 import gooeySource from "../lab/experiments/Gooey.jsx?raw";
 import cardDeckSource from "../lab/experiments/CardDeck.jsx?raw";
+import { batchTwo } from "./labMore";
+import { batchThree } from "./labThree";
 
 export const defaultValues = (item) =>
   Object.fromEntries(item.controls.map((c) => [c.key, c.defaultValue]));
@@ -27,7 +29,7 @@ export const defaultValues = (item) =>
 const seconds = (v) => `${v.toFixed(2)}s`;
 const px = (v) => `${v}px`;
 
-export const lab = [
+const batchOne = [
   {
     id: "split-flap",
     title: "Split-flap board",
@@ -40,9 +42,33 @@ export const lab = [
     source: splitFlapSource,
     file: "lab/experiments/SplitFlap.jsx",
     controls: [
-      { key: "flipTime", label: "Flip time", hint: "How long each flip takes.", min: 0.05, max: 0.3, step: 0.01, defaultValue: 0.12, format: seconds },
-      { key: "stagger", label: "Stagger", hint: "Delay between neighbouring letters.", min: 0, max: 0.12, step: 0.01, defaultValue: 0.03, format: seconds },
-      { key: "auto", type: "toggle", label: "Auto cycle", hint: "Change the message every few seconds.", defaultValue: true },
+      {
+        key: "flipTime",
+        label: "Flip time",
+        hint: "How long each flip takes.",
+        min: 0.05,
+        max: 0.3,
+        step: 0.01,
+        defaultValue: 0.12,
+        format: seconds,
+      },
+      {
+        key: "stagger",
+        label: "Stagger",
+        hint: "Delay between neighbouring letters.",
+        min: 0,
+        max: 0.12,
+        step: 0.01,
+        defaultValue: 0.03,
+        format: seconds,
+      },
+      {
+        key: "auto",
+        type: "toggle",
+        label: "Auto cycle",
+        hint: "Change the message every few seconds.",
+        defaultValue: true,
+      },
     ],
     notes: [
       "Every cell walks through the alphabet one letter at a time until it reaches its target, which is what makes it look mechanical.",
@@ -63,9 +89,35 @@ export const lab = [
     source: pullCordSource,
     file: "lab/experiments/PullCord.jsx",
     controls: [
-      { key: "threshold", label: "Pull distance", hint: "How far to pull before it switches.", min: 40, max: 110, step: 1, defaultValue: 70, format: px },
-      { key: "wobble", label: "Damping", hint: "Lower values wobble for longer.", min: 3, max: 25, step: 1, defaultValue: 8 },
-      { key: "glow", label: "Glow size", hint: "Size of the light that fills the room.", min: 120, max: 420, step: 10, defaultValue: 260, format: px },
+      {
+        key: "threshold",
+        label: "Pull distance",
+        hint: "How far to pull before it switches.",
+        min: 40,
+        max: 110,
+        step: 1,
+        defaultValue: 70,
+        format: px,
+      },
+      {
+        key: "wobble",
+        label: "Damping",
+        hint: "Lower values wobble for longer.",
+        min: 3,
+        max: 25,
+        step: 1,
+        defaultValue: 8,
+      },
+      {
+        key: "glow",
+        label: "Glow size",
+        hint: "Size of the light that fills the room.",
+        min: 120,
+        max: 420,
+        step: 10,
+        defaultValue: 260,
+        format: px,
+      },
     ],
     notes: [
       "One motion value drives both the cord length and the handle position, so they can never drift apart.",
@@ -86,9 +138,32 @@ export const lab = [
     source: flashlightSource,
     file: "lab/experiments/Flashlight.jsx",
     controls: [
-      { key: "radius", label: "Beam size", hint: "Radius of the light.", min: 60, max: 320, step: 5, defaultValue: 150, format: px },
-      { key: "lag", label: "Follow speed", hint: "Higher values follow the pointer more tightly.", min: 50, max: 500, step: 10, defaultValue: 200 },
-      { key: "glow", type: "toggle", label: "Soft glow", hint: "A warm halo around the beam.", defaultValue: true },
+      {
+        key: "radius",
+        label: "Beam size",
+        hint: "Radius of the light.",
+        min: 60,
+        max: 320,
+        step: 5,
+        defaultValue: 150,
+        format: px,
+      },
+      {
+        key: "lag",
+        label: "Follow speed",
+        hint: "Higher values follow the pointer more tightly.",
+        min: 50,
+        max: 500,
+        step: 10,
+        defaultValue: 200,
+      },
+      {
+        key: "glow",
+        type: "toggle",
+        label: "Soft glow",
+        hint: "A warm halo around the beam.",
+        defaultValue: true,
+      },
     ],
     notes: [
       "The bright scene sits on top of a dim copy, and a radial-gradient mask decides where it shows through.",
@@ -109,9 +184,36 @@ export const lab = [
     source: dockSource,
     file: "lab/experiments/Dock.jsx",
     controls: [
-      { key: "base", label: "Icon size", hint: "Resting size.", min: 36, max: 64, step: 1, defaultValue: 48, format: px },
-      { key: "magnify", label: "Magnified size", hint: "Size of the icon under the cursor.", min: 72, max: 140, step: 2, defaultValue: 96, format: px },
-      { key: "range", label: "Reach", hint: "How far the effect spreads to neighbours.", min: 80, max: 260, step: 5, defaultValue: 150, format: px },
+      {
+        key: "base",
+        label: "Icon size",
+        hint: "Resting size.",
+        min: 36,
+        max: 64,
+        step: 1,
+        defaultValue: 48,
+        format: px,
+      },
+      {
+        key: "magnify",
+        label: "Magnified size",
+        hint: "Size of the icon under the cursor.",
+        min: 72,
+        max: 140,
+        step: 2,
+        defaultValue: 96,
+        format: px,
+      },
+      {
+        key: "range",
+        label: "Reach",
+        hint: "How far the effect spreads to neighbours.",
+        min: 80,
+        max: 260,
+        step: 5,
+        defaultValue: 150,
+        format: px,
+      },
     ],
     notes: [
       "Each icon measures its horizontal distance to the pointer, then turns it into a size along a smooth bell curve.",
@@ -132,9 +234,35 @@ export const lab = [
     source: gooeySource,
     file: "lab/experiments/Gooey.jsx",
     controls: [
-      { key: "distance", label: "Distance", hint: "How far the buttons travel.", min: 70, max: 160, step: 1, defaultValue: 110, format: px },
-      { key: "goo", label: "Gooeyness", hint: "Blur strength. Higher values make thicker bridges.", min: 3, max: 16, step: 1, defaultValue: 9 },
-      { key: "stagger", label: "Stagger", hint: "Delay between buttons.", min: 0, max: 0.12, step: 0.01, defaultValue: 0.05, format: seconds },
+      {
+        key: "distance",
+        label: "Distance",
+        hint: "How far the buttons travel.",
+        min: 70,
+        max: 160,
+        step: 1,
+        defaultValue: 110,
+        format: px,
+      },
+      {
+        key: "goo",
+        label: "Gooeyness",
+        hint: "Blur strength. Higher values make thicker bridges.",
+        min: 3,
+        max: 16,
+        step: 1,
+        defaultValue: 9,
+      },
+      {
+        key: "stagger",
+        label: "Stagger",
+        hint: "Delay between buttons.",
+        min: 0,
+        max: 0.12,
+        step: 0.01,
+        defaultValue: 0.05,
+        format: seconds,
+      },
     ],
     notes: [
       "An SVG filter blurs the circles, then a colour matrix cranks up the alpha contrast. Touching circles merge into one shape.",
@@ -155,9 +283,33 @@ export const lab = [
     source: cardDeckSource,
     file: "lab/experiments/CardDeck.jsx",
     controls: [
-      { key: "threshold", label: "Swipe distance", hint: "How far to drag before a card leaves.", min: 50, max: 200, step: 5, defaultValue: 100, format: px },
-      { key: "tilt", label: "Stack tilt", hint: "How messy the stack looks.", min: 0, max: 12, step: 1, defaultValue: 4, format: (v) => `${v}°` },
-      { key: "fan", type: "toggle", label: "Fan out", hint: "Spread the cards like a hand.", defaultValue: false },
+      {
+        key: "threshold",
+        label: "Swipe distance",
+        hint: "How far to drag before a card leaves.",
+        min: 50,
+        max: 200,
+        step: 5,
+        defaultValue: 100,
+        format: px,
+      },
+      {
+        key: "tilt",
+        label: "Stack tilt",
+        hint: "How messy the stack looks.",
+        min: 0,
+        max: 12,
+        step: 1,
+        defaultValue: 4,
+        format: (v) => `${v}°`,
+      },
+      {
+        key: "fan",
+        type: "toggle",
+        label: "Fan out",
+        hint: "Spread the cards like a hand.",
+        defaultValue: false,
+      },
     ],
     notes: [
       "The swiped card is removed with an exit animation, and a brand new copy is added to the back of the queue. That is what makes the deck endless.",
@@ -167,3 +319,5 @@ export const lab = [
     ],
   },
 ];
+
+export const lab = [...batchOne, ...batchTwo, ...batchThree];

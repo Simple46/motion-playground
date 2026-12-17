@@ -49,7 +49,10 @@ function LabCard({ item, index, saved, onToggle }) {
         <div className="p-6">
           <div className="flex flex-wrap gap-2">
             {item.tags.map((tag) => (
-              <span key={tag} className="label rounded-full border border-paper/10 px-3 py-1">
+              <span
+                key={tag}
+                className="label rounded-full border border-paper/10 px-3 py-1"
+              >
                 {tag}
               </span>
             ))}
@@ -85,7 +88,10 @@ export default function Lab() {
   const { saved, toggle, isSaved } = useSavedExperiments();
   const [filter, setFilter] = useState("All");
 
-  const filters = useMemo(() => ["All", ...new Set(lab.flatMap((e) => e.tags)), "Saved"], []);
+  const filters = useMemo(
+    () => ["All", ...new Set(lab.flatMap((e) => e.tags)), "Saved"],
+    []
+  );
 
   const visible = lab.filter((e) => {
     if (filter === "All") return true;
@@ -108,8 +114,8 @@ export default function Lab() {
           Animation lab
         </h1>
         <p className="mt-4 max-w-xl text-lg text-paper/60">
-          Experiments you won't find in a component library. Hover a card to preview it, open one
-          to tweak it live, and take the code.
+          Experiments you won't find in a component library. Hover a card to preview it,
+          open one to tweak it live, and take the code.
         </p>
         <button
           type="button"
