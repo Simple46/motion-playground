@@ -4,7 +4,9 @@ export function createProgram(gl, vertexSource, fragmentSource) {
   const compile = (type, source) => {
     const shader = gl.createShader(type);
     if (!shader) {
-      throw new Error("Unable to create a WebGL shader. The graphics context may have been lost.");
+      throw new Error(
+        "Unable to create a WebGL shader. The graphics context may have been lost."
+      );
     }
     gl.shaderSource(shader, source);
     gl.compileShader(shader);
@@ -20,7 +22,9 @@ export function createProgram(gl, vertexSource, fragmentSource) {
 
   const program = gl.createProgram();
   if (!program) {
-    throw new Error("Unable to create a WebGL program. The graphics context may have been lost.");
+    throw new Error(
+      "Unable to create a WebGL program. The graphics context may have been lost."
+    );
   }
   gl.attachShader(program, compile(gl.VERTEX_SHADER, vertexSource));
   gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fragmentSource));
@@ -28,7 +32,9 @@ export function createProgram(gl, vertexSource, fragmentSource) {
 
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
     const info = gl.getProgramInfoLog(program);
-    throw new Error(`WebGL program linking failed${info ? `:\n${info}` : " (no linker log available)."}`);
+    throw new Error(
+      `WebGL program linking failed${info ? `:\n${info}` : " (no linker log available)."}`
+    );
   }
   return program;
 }

@@ -18,7 +18,6 @@ import { useTheme, ensureFont } from "../context/ThemeContext";
 import { motionPresets } from "../theme/presets";
 import { contrast, luminance } from "../theme/color";
 
-
 import SharedThemeBanner from "../components/theme/SharedThemeBanner";
 import { useCopy } from "../hooks/useCopy";
 import { absoluteLink } from "../lib/share";
@@ -537,7 +536,7 @@ export default function ThemeStudio() {
   const t = useTheme();
   const [replay, setReplay] = useState(0);
 
-    const { copied, copy } = useCopy();
+  const { copied, copy } = useCopy();
 
   useEffect(() => {
     setReplay((r) => r + 1);
