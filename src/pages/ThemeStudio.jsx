@@ -12,10 +12,17 @@ import {
   Trash2,
   TriangleAlert,
   Zap,
+  Link2,
 } from "lucide-react";
 import { useTheme, ensureFont } from "../context/ThemeContext";
 import { motionPresets } from "../theme/presets";
 import { contrast, luminance } from "../theme/color";
+
+
+import SharedThemeBanner from "../components/theme/SharedThemeBanner";
+import { useCopy } from "../hooks/useCopy";
+import { absoluteLink } from "../lib/share";
+import { themeToParams } from "../theme/shareTheme";
 
 const inputClass =
   "w-full rounded-xl border border-white/15 bg-transparent px-4 py-2.5 text-sm outline-none focus:border-lime";
@@ -530,6 +537,8 @@ export default function ThemeStudio() {
   const t = useTheme();
   const [replay, setReplay] = useState(0);
 
+    const { copied, copy } = useCopy();
+
   useEffect(() => {
     setReplay((r) => r + 1);
   }, [t.motionId]);
@@ -547,13 +556,31 @@ export default function ThemeStudio() {
           Pick a palette, a font pair and a motion style. The whole site updates
           instantly. Export it when it feels right.
         </p>
-        <button
-          onClick={t.reset}
-          className="label mt-6 flex items-center gap-2 rounded-full border border-white/15 px-4 py-2.5 transition-colors hover:border-lime hover:text-lime"
-        >
-          <RotateCcw size={14} /> Reset to default
-        </button>
+        <div className="mt-6 flex flex-wrap gap-2">
+          <button
+            onClick={() =>
+              copy(
+                absoluteLink(
+                  "/theme",
+                  themeToParams({ colors: t.colors, font: t.font, motionId: t.motionId })
+                )
+              )
+            }
+            className="label flex items-center gap-2 rounded-full border border-accent bg-accent px-4 py-2.5 !text-ink"
+          >
+            {copied ? <Check size={14} /> : <Link2 size={14} />}
+            {copied ? "Copied" : "Copy theme link"}
+          </button>
+          <button
+            onClick={t.reset}
+            className="label flex items-center gap-2 rounded-full border border-white/15 px-4 py-2.5 transition-colors hover:border-lime hover:text-lime"
+          >
+            <RotateCcw size={14} /> Reset to default
+          </button>
+        </div>
       </header>
+
+      <SharedThemeBanner />
 
       {/* Mobile: one column, reordered with `order`. Desktop: controls left, output right. */}
       <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[400px_minmax(0,1fr)] lg:items-start">

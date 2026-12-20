@@ -1,14 +1,42 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { motion } from "motion/react";
-import { Play, RotateCcw } from "lucide-react";
+import { Check, Link2, Play, RotateCcw } from "lucide-react";
 import Slider from "../components/ui/Slider";
 import CodeBlock from "../components/ui/CodeBlock";
 import { springPresets } from "../theme/springs";
 import { analyze, curvePoints } from "../theme/springMath";
+import { absoluteLink } from "../lib/share";
+import { useCopy } from "../hooks/useCopy";
 import { useMotionPrefs } from "../context/MotionPrefs";
 
 const DEFAULT = springPresets[1];
 const toParams = ({ stiffness, damping, mass }) => ({ stiffness, damping, mass });
+
+/* ---------- Links ---------- */
+const KEYS = { stiffness: "s", damping: "d", mass: "m" };
+const LIMITS = { stiffness: [10, 1000], damping: [1, 100], mass: [0.1, 10] };
+const clamp = (value, [min, max]) => Math.min(max, Math.max(min, value));
+
+// settings can arrive in the URL, and are clamped to the slider ranges
+function fromSearch(search) {
+  const base = toParams(DEFAULT);
+
+  Object.entries(KEYS).forEach(([name, key]) => {
+    const n = Number(search.get(key));
+    if (search.has(key) && Number.isFinite(n)) base[name] = clamp(n, LIMITS[name]);
+  });
+
+  return base;
+}
+
+function toSearch(params) {
+  const search = new URLSearchParams();
+  Object.entries(KEYS).forEach(([name, key]) => {
+    if (params[name] !== DEFAULT[name]) search.set(key, String(params[name]));
+  });
+  return search;
+}
 
 const pill =
   "label flex items-center gap-2 rounded-full border px-4 py-2 transition-colors";
@@ -43,7 +71,6 @@ function SpringCurve({ params, info }) {
       role="img"
       aria-label="Spring curve"
     >
-      {/* baseline and target */}
       <line
         x1={PAD.left}
         x2={W - PAD.right}
@@ -78,7 +105,6 @@ function SpringCurve({ params, info }) {
         0
       </text>
 
-      {/* settle marker */}
       <line
         x1={settleX}
         x2={settleX}
@@ -100,7 +126,6 @@ function SpringCurve({ params, info }) {
         0s
       </text>
 
-      {/* the curve */}
       <motion.path
         initial={false}
         animate={{ d: path }}
@@ -182,11 +207,22 @@ function Demos({ params }) {
 
 /* ---------- Page ---------- */
 export default function SpringPlayground() {
-  const [params, setParams] = useState(toParams(DEFAULT));
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [params, setParams] = useState(() => fromSearch(searchParams));
   const [format, setFormat] = useState("jsx");
+  const { copied, copy } = useCopy();
 
   const info = useMemo(() => analyze(params), [params]);
   const set = (key) => (value) => setParams((p) => ({ ...p, [key]: value }));
+
+  // keep the address bar in sync, so it is always a link you can share
+  useEffect(() => {
+    const target = toSearch(params).toString();
+    if (target === searchParams.toString()) return undefined;
+
+    const id = setTimeout(() => setSearchParams(target, { replace: true }), 300);
+    return () => clearTimeout(id);
+  }, [params, searchParams, setSearchParams]);
 
   const activePreset = springPresets.find(
     (p) =>
@@ -218,7 +254,7 @@ export default function SpringPlayground() {
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[380px_minmax(0,1fr)]">
         {/* Controls */}
-        <div className="space-y-6 rounded-3xl border border-paper/10 bg-paper/[0.02] p-6 lg:sticky lg:top-24 lg:self-start">
+        <div className="min-w-0 space-y-6 rounded-3xl border border-paper/10 bg-paper/[0.02] p-6 lg:sticky lg:top-24 lg:self-start">
           <div>
             <p className="label mb-3">Presets</p>
             <div className="flex flex-wrap gap-2">
@@ -267,12 +303,21 @@ export default function SpringPlayground() {
             format={(v) => v.toFixed(1)}
           />
 
-          <button
-            onClick={() => setParams(toParams(DEFAULT))}
-            className={`${pill} border-paper/15 hover:border-accent hover:text-accent`}
-          >
-            <RotateCcw size={13} /> Reset
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={() => copy(absoluteLink("/playground", toSearch(params)))}
+              className={`${pill} border-accent bg-accent !text-ink`}
+            >
+              {copied ? <Check size={13} /> : <Link2 size={13} />}
+              {copied ? "Copied" : "Copy link"}
+            </button>
+            <button
+              onClick={() => setParams(toParams(DEFAULT))}
+              className={`${pill} border-paper/15 hover:border-accent hover:text-accent`}
+            >
+              <RotateCcw size={13} /> Reset
+            </button>
+          </div>
         </div>
 
         {/* Output */}

@@ -18,6 +18,8 @@ const Lab = lazy(() => import("./pages/Lab"));
 const LabExperiment = lazy(() => import("./pages/LabExperiment"));
 const Offline = lazy(() => import("./pages/Offline"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+const LabCollection = lazy(() => import("./pages/LabCollection"));
+const Studio = lazy(() => import("./pages/Studio"));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -48,7 +50,9 @@ export default function App() {
             <Route path="/templates/:id" element={<TemplateView />} />
             <Route path="/playground" element={<SpringPlayground />} />
             <Route path="/lab" element={<Lab />} />
+            <Route path="/lab/collection" element={<LabCollection />} />
             <Route path="/lab/:id" element={<LabExperiment />} />
+            <Route path="/studio" element={<Studio />} />
             <Route path="/offline" element={<Offline />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

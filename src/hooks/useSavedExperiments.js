@@ -26,5 +26,9 @@ export function useSavedExperiments() {
     setSaved((all) => (all.includes(id) ? all.filter((x) => x !== id) : [...all, id]));
   }, []);
 
-  return { saved, toggle, isSaved: (id) => saved.includes(id) };
+  const merge = useCallback((ids) => {
+    setSaved((all) => [...new Set([...all, ...ids])]);
+  }, []);
+
+  return { saved, toggle, merge, isSaved: (id) => saved.includes(id) };
 }

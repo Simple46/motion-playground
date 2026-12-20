@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRight,
@@ -11,7 +11,9 @@ import {
 import CodeBlock from "../components/ui/CodeBlock";
 import Slider from "../components/ui/Slider";
 import ToggleRow from "../components/ui/ToggleRow";
+import SetupsPanel from "../components/lab/SetupsPanel";
 import { defaultValues, lab } from "../data/lab";
+import { paramsToValues, valuesToParams } from "../lab/shareLinks";
 import { useSavedExperiments } from "../hooks/useSavedExperiments";
 import { useMotionPrefs } from "../context/MotionPrefs";
 
@@ -21,14 +23,27 @@ const pill =
 function ExperimentView({ item }) {
   const { reduced } = useMotionPrefs();
   const { isSaved, toggle } = useSavedExperiments();
+  const [searchParams, setSearchParams] = useSearchParams();
   const stageRef = useRef(null);
-  const [values, setValues] = useState(() => defaultValues(item));
+
+  // settings can arrive in the URL
+  const [opened] = useState(() => paramsToValues(item, searchParams));
+  const [values, setValues] = useState(opened.values);
   const [fullscreen, setFullscreen] = useState(false);
 
   const Experiment = item.Component;
   const next = lab[(lab.findIndex((e) => e.id === item.id) + 1) % lab.length];
   const saved = isSaved(item.id);
   const set = (key) => (value) => setValues((v) => ({ ...v, [key]: value }));
+
+  // keep the address bar in sync, so it is always a link you can share
+  useEffect(() => {
+    const target = valuesToParams(item, values).toString();
+    if (target === searchParams.toString()) return undefined;
+
+    const id = setTimeout(() => setSearchParams(target, { replace: true }), 300);
+    return () => clearTimeout(id);
+  }, [values, item, searchParams, setSearchParams]);
 
   useEffect(() => {
     const sync = () => setFullscreen(document.fullscreenElement === stageRef.current);
@@ -75,6 +90,12 @@ function ExperimentView({ item }) {
         </button>
       </header>
 
+      {opened.shared && (
+        <p className="mb-4 text-sm text-accent">
+          Opened from a shared link with custom settings.
+        </p>
+      )}
+
       {reduced && (
         <p className="mb-4 text-sm text-paper/60">
           Reduced motion is on, so some experiments will look still. Turn it off in the
@@ -101,46 +122,50 @@ function ExperimentView({ item }) {
         )}
       </div>
 
-      {/* Controls and notes */}
+      {/* Controls, sharing and notes */}
       <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2">
-        <section className="min-w-0 space-y-6 rounded-3xl border border-paper/10 bg-paper/[0.02] p-6">
-          <div className="flex items-center justify-between">
-            <p className="label">Tweak it</p>
-            <button
-              type="button"
-              onClick={() => setValues(defaultValues(item))}
-              className="label flex items-center gap-2 transition-colors hover:text-accent"
-            >
-              <RotateCcw size={12} /> Reset
-            </button>
-          </div>
+        <div className="min-w-0 space-y-6">
+          <section className="min-w-0 space-y-6 rounded-3xl border border-paper/10 bg-paper/[0.02] p-6">
+            <div className="flex items-center justify-between">
+              <p className="label">Tweak it</p>
+              <button
+                type="button"
+                onClick={() => setValues(defaultValues(item))}
+                className="label flex items-center gap-2 transition-colors hover:text-accent"
+              >
+                <RotateCcw size={12} /> Reset
+              </button>
+            </div>
 
-          {item.controls.map((c) =>
-            c.type === "toggle" ? (
-              <ToggleRow
-                key={c.key}
-                label={c.label}
-                hint={c.hint}
-                value={values[c.key]}
-                onChange={set(c.key)}
-              />
-            ) : (
-              <Slider
-                key={c.key}
-                label={c.label}
-                hint={c.hint}
-                value={values[c.key]}
-                min={c.min}
-                max={c.max}
-                step={c.step}
-                onChange={set(c.key)}
-                format={c.format}
-              />
-            )
-          )}
-        </section>
+            {item.controls.map((c) =>
+              c.type === "toggle" ? (
+                <ToggleRow
+                  key={c.key}
+                  label={c.label}
+                  hint={c.hint}
+                  value={values[c.key]}
+                  onChange={set(c.key)}
+                />
+              ) : (
+                <Slider
+                  key={c.key}
+                  label={c.label}
+                  hint={c.hint}
+                  value={values[c.key]}
+                  min={c.min}
+                  max={c.max}
+                  step={c.step}
+                  onChange={set(c.key)}
+                  format={c.format}
+                />
+              )
+            )}
+          </section>
 
-        <section className="min-w-0 rounded-3xl border border-paper/10 bg-paper/[0.02] p-6">
+          <SetupsPanel item={item} values={values} onApply={setValues} />
+        </div>
+
+        <section className="min-w-0 self-start rounded-3xl border border-paper/10 bg-paper/[0.02] p-6">
           <p className="label mb-4">How it works</p>
           <ul className="space-y-3">
             {item.notes.map((note) => (
@@ -188,6 +213,6 @@ export default function LabExperiment() {
     );
   }
 
-  // the key resets the sliders when you move to another experiment
+  // the key resets the settings when you move to another experiment
   return <ExperimentView key={item.id} item={item} />;
 }

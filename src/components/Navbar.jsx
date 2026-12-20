@@ -5,6 +5,7 @@ import {
   LayoutGrid,
   LayoutTemplate,
   Palette,
+  PanelsTopLeft,
   SlidersHorizontal,
 } from "lucide-react";
 import { useGoTo } from "../context/PageTransition";
@@ -24,6 +25,7 @@ const routes = [
   { to: "/templates", label: "Templates", icon: LayoutTemplate },
   { to: "/playground", label: "Springs", icon: SlidersHorizontal },
   { to: "/lab", label: "Lab", icon: FlaskConical },
+  { to: "/studio", label: "Studio", icon: PanelsTopLeft },
 ];
 
 const linkClass =

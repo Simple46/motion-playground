@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "motion/react";
-import { Dices, Heart } from "lucide-react";
+import { Dices, Heart, Bookmark } from "lucide-react";
 import { defaultValues, lab } from "../data/lab";
 import { useSavedExperiments } from "../hooks/useSavedExperiments";
 import { useMotionTheme } from "../hooks/useMotionTheme";
@@ -117,13 +117,21 @@ export default function Lab() {
           Experiments you won't find in a component library. Hover a card to preview it,
           open one to tweak it live, and take the code.
         </p>
-        <button
-          type="button"
-          onClick={surprise}
-          className="label mt-6 flex items-center gap-2 rounded-full border border-paper/15 px-4 py-2.5 transition-colors hover:border-accent hover:text-accent"
-        >
-          <Dices size={14} /> Surprise me
-        </button>
+        <div className="mt-6 flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={surprise}
+            className="label flex items-center gap-2 rounded-full border border-paper/15 px-4 py-2.5 transition-colors hover:border-accent hover:text-accent"
+          >
+            <Dices size={14} /> Surprise me
+          </button>
+          <Link
+            to="/lab/collection"
+            className="label flex items-center gap-2 rounded-full border border-paper/15 px-4 py-2.5 transition-colors hover:border-accent hover:text-accent"
+          >
+            <Bookmark size={14} /> My collection ({saved.length})
+          </Link>
+        </div>
       </header>
 
       <div className="mb-8 flex flex-wrap gap-2">

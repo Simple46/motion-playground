@@ -35,6 +35,17 @@ const pages = {
     description:
       "Unusual, interactive animation experiments you can tweak live and copy: split-flap boards, pull cords, flashlights, docks and more.",
   },
+  "/lab/collection": {
+    title: "My collection",
+    description:
+      "Your saved Lab experiments and named setups, with share links and backup.",
+  },
+
+  "/studio": {
+    title: "Site Studio",
+    description:
+      "Build a website for your business with drag and drop. Choose animations, add your WhatsApp and links, and download a ready-to-publish site.",
+  },
 };
 
 export function resolveMeta(pathname) {
