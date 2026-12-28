@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import { ANIMATIONS, FEELS, HOVERS, SECTION_TYPES } from "../model";
+import { ANIMATIONS, FEELS, HOVERS, sectionTitle } from "../model";
 import Coach from "./Coach";
 import { Group } from "./Field";
 
@@ -69,7 +69,9 @@ function Option({ active, onClick, children }) {
 export default function StepAnimation({ studio }) {
   const { project, setLook, setSection } = studio;
   const look = project.look;
-  const sections = project.sections.filter((s) => s.visible);
+  const groups = project.pages
+    .map((page) => ({ page, sections: page.sections.filter((s) => s.visible) }))
+    .filter((group) => group.sections.length > 0);
 
   return (
     <div className="space-y-5">
@@ -103,29 +105,32 @@ export default function StepAnimation({ studio }) {
       </Group>
 
       <Group title="Animation for each section">
-        <div className="space-y-5">
-          {sections.map((s) => (
-            <div key={s.id}>
-              <p className="mb-2 text-sm font-bold">
-                {s.title || s.headline || SECTION_TYPES[s.type].label}
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {ANIMATIONS.map((a) => (
-                  <button
-                    key={a.id}
-                    type="button"
-                    onClick={() => setSection(s.id, { animation: a.id })}
-                    aria-pressed={s.animation === a.id}
-                    className={`label rounded-full border px-3 py-1.5 transition-colors ${
-                      s.animation === a.id
-                        ? "border-accent bg-accent !text-ink"
-                        : "border-paper/15 hover:border-accent hover:text-accent"
-                    }`}
-                  >
-                    {a.name}
-                  </button>
-                ))}
-              </div>
+        <div className="space-y-6">
+          {groups.map(({ page, sections }) => (
+            <div key={page.id} className="space-y-4">
+              <p className="label text-accent">{page.title} page</p>
+              {sections.map((s) => (
+                <div key={s.id}>
+                  <p className="mb-2 text-sm font-bold">{sectionTitle(s)}</p>
+                  <div className="flex flex-wrap gap-2">
+                    {ANIMATIONS.map((a) => (
+                      <button
+                        key={a.id}
+                        type="button"
+                        onClick={() => setSection(page.id, s.id, { animation: a.id })}
+                        aria-pressed={s.animation === a.id}
+                        className={`label rounded-full border px-3 py-1.5 transition-colors ${
+                          s.animation === a.id
+                            ? "border-accent bg-accent !text-ink"
+                            : "border-paper/15 hover:border-accent hover:text-accent"
+                        }`}
+                      >
+                        {a.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
             </div>
           ))}
         </div>

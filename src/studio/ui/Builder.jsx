@@ -1,13 +1,16 @@
 import { useState } from "react";
-import { LayoutList, Rocket, Sparkles, Store } from "lucide-react";
+import { Files, HelpCircle, LayoutList, Rocket, Sparkles, Store } from "lucide-react";
 import Preview from "./Preview";
 import StepBusiness from "./StepBusiness";
+import StepPages from "./StepPages";
 import StepSections from "./StepSections";
 import StepAnimation from "./StepAnimation";
 import StepPublish from "./StepPublish";
+import Tour, { markTourSeen, tourSeen } from "./Tour";
 
 const STEPS = [
   { id: "business", label: "Business", icon: Store },
+  { id: "pages", label: "Pages", icon: Files },
   { id: "sections", label: "Sections", icon: LayoutList },
   { id: "animation", label: "Motion", icon: Sparkles },
   { id: "publish", label: "Publish", icon: Rocket },
@@ -18,15 +21,25 @@ export default function Builder({ studio }) {
   const [step, setStep] = useState("business");
   const [tab, setTab] = useState("edit");
   const [playing, setPlaying] = useState(false);
+  const [pageId, setPageId] = useState(project.pages[0].id);
+  const [tourOpen, setTourOpen] = useState(() => !tourSeen());
 
+  // if the selected page was deleted, fall back to the home page
+  const page = project.pages.find((p) => p.id === pageId) ?? project.pages[0];
   const inMotionStep = step === "animation";
 
+  const closeTour = () => {
+    markTourSeen();
+    setTourOpen(false);
+  };
+
+  const goToStep = (id) => {
+    setStep(id);
+    setTab("edit");
+  };
+
   const startOver = () => {
-    if (
-      window.confirm(
-        "Start a new site? This clears the current one from this browser. Download your site or a backup first."
-      )
-    ) {
+    if (window.confirm("Start a new site? This clears the current one from this browser. Download your site or a backup first.")) {
       clear();
     }
   };
@@ -40,10 +53,17 @@ export default function Builder({ studio }) {
             {project.business.name || "Untitled site"}
           </h1>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <span className={`label ${saveError ? "!text-red-400" : ""}`}>
             {saveError ? "Not saved: storage is full" : "Saved on this device"}
           </span>
+          <button
+            type="button"
+            onClick={() => setTourOpen(true)}
+            className="label flex items-center gap-2 rounded-full border border-paper/15 px-4 py-2 transition-colors hover:border-accent hover:text-accent"
+          >
+            <HelpCircle size={13} /> Help
+          </button>
           <button
             type="button"
             onClick={startOver}
@@ -74,44 +94,45 @@ export default function Builder({ studio }) {
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[440px_minmax(0,1fr)]">
         <section className={`${tab === "edit" ? "block" : "hidden"} min-w-0 lg:block`}>
-          <nav
-            className="mb-4 grid grid-cols-4 gap-1 rounded-full border border-paper/15 p-1"
-            aria-label="Steps"
-          >
+          <nav className="mb-4 grid grid-cols-5 gap-1 rounded-3xl border border-paper/15 p-1" aria-label="Steps">
             {STEPS.map(({ id, label, icon: Icon }, i) => (
               <button
                 key={id}
                 type="button"
                 onClick={() => setStep(id)}
                 aria-current={step === id ? "step" : undefined}
-                className={`label flex items-center justify-center gap-1.5 rounded-full px-1 py-2.5 ${
-                  step === id ? "bg-accent !text-ink" : ""
+                className={`flex flex-col items-center gap-1 rounded-2xl px-1 py-2 font-mono text-[10px] tracking-wider uppercase ${
+                  step === id ? "bg-accent text-ink" : "text-paper/60"
                 }`}
               >
-                <Icon size={12} className="hidden sm:block" /> {i + 1}. {label}
+                <Icon size={14} />
+                {i + 1}. {label}
               </button>
             ))}
           </nav>
 
-          <div className="space-y-5 lg:max-h-[calc(100vh-14rem)] lg:overflow-y-auto lg:pr-1">
+          <div className="space-y-5 lg:max-h-[calc(100vh-15rem)] lg:overflow-y-auto lg:pr-1">
             {step === "business" && <StepBusiness studio={studio} />}
-            {step === "sections" && <StepSections studio={studio} />}
+            {step === "pages" && <StepPages studio={studio} page={page} setPageId={setPageId} />}
+            {step === "sections" && <StepSections studio={studio} page={page} setPageId={setPageId} />}
             {step === "animation" && <StepAnimation studio={studio} />}
-            {step === "publish" && <StepPublish studio={studio} goTo={setStep} />}
+            {step === "publish" && <StepPublish studio={studio} goTo={goToStep} />}
           </div>
         </section>
 
-        <section
-          className={`${tab === "preview" ? "block" : "hidden"} min-w-0 lg:block lg:h-[calc(100vh-11rem)]`}
-        >
+        <section className={`${tab === "preview" ? "block" : "hidden"} min-w-0 lg:block lg:h-[calc(100vh-11rem)]`}>
           <Preview
             project={project}
+            pageId={page.id}
+            onNavigate={setPageId}
             animated={inMotionStep || playing}
             locked={inMotionStep}
             onToggle={() => setPlaying((p) => !p)}
           />
         </section>
       </div>
+
+      {tourOpen && <Tour onGo={goToStep} onClose={closeTour} />}
     </main>
   );
 }

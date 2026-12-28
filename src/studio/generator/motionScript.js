@@ -1,21 +1,63 @@
-// The only JavaScript in an exported site: reveal on scroll, and the mobile menu.
+// The only JavaScript in an exported site: reveal on scroll, counting numbers, and the mobile menu.
 export const MOTION_JS = `(function () {
-  var items = document.querySelectorAll("[data-anim]");
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var animated = document.querySelectorAll("[data-anim]");
+  var counters = document.querySelectorAll("[data-count]");
+  var hasObserver = "IntersectionObserver" in window;
 
-  if (!("IntersectionObserver" in window)) {
-    items.forEach(function (el) { el.classList.add("in"); });
+  // Reveal on scroll. Without IntersectionObserver, everything is simply shown.
+  if (!hasObserver) {
+    animated.forEach(function (el) { el.classList.add("in"); });
   } else {
-    var observer = new IntersectionObserver(function (entries) {
+    var reveal = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (entry.isIntersecting) {
           entry.target.classList.add("in");
-          observer.unobserve(entry.target);
+          reveal.unobserve(entry.target);
         }
       });
     }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
-    items.forEach(function (el) { observer.observe(el); });
+    animated.forEach(function (el) { reveal.observe(el); });
   }
 
+  // Numbers that count up. People who prefer reduced motion see the final number straight away.
+  function countUp(el) {
+    var raw = el.getAttribute("data-count");
+    var end = parseFloat(raw);
+    if (isNaN(end)) return;
+
+    var prefix = el.getAttribute("data-prefix") || "";
+    var suffix = el.getAttribute("data-suffix") || "";
+    var decimals = (raw.split(".")[1] || "").length;
+    var start = null;
+
+    function show(value) {
+      el.textContent = prefix + value.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix;
+    }
+
+    function frame(time) {
+      if (start === null) start = time;
+      var progress = Math.min((time - start) / 1400, 1);
+      show(end * (1 - Math.pow(1 - progress, 3)));
+      if (progress < 1) requestAnimationFrame(frame);
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  if (hasObserver && !reduce) {
+    var counting = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          countUp(entry.target);
+          counting.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.5 });
+    counters.forEach(function (el) { counting.observe(el); });
+  }
+
+  // Mobile menu
   var button = document.querySelector(".menu-btn");
   var nav = document.querySelector(".nav");
   if (button && nav) {

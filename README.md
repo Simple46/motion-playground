@@ -4,7 +4,7 @@ An interactive studio for modern web animation. Explore it, theme it, copy it.
 
 ![Motion Playground demo](docs/demo.gif)
 
-**Live:** https://motion-playground.vercel.app
+"liveUrl": "https://motion-playground-opal.vercel.app/",
 
 ## Modules
 
@@ -14,6 +14,7 @@ An interactive studio for modern web animation. Explore it, theme it, copy it.
 - **Templates**: full landing pages (SaaS, portfolio, event) built from the kit, with a desktop/mobile preview and one-click export of every file.
 - **Spring playground**: tune stiffness, damping and mass, see the real spring curve and stats, preview the motion live and copy the values.
 - **Offline game**: a small runner game that appears when the connection drops. The app is a PWA, so it opens offline too.
+- **Studio**: a website builder for business owners. Pick a starter, add pages and a menu, edit sections (including pricing, questions and counting numbers), choose animations, preview on phone and desktop, then download a plain HTML website with a deploy guide and launch checklist. Photos are kept in the browser's IndexedDB.
 
 ## Stack
 

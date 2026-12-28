@@ -5,40 +5,67 @@ import { buildSite } from "../generator";
 const pill =
   "label flex items-center gap-2 rounded-full border px-4 py-2 transition-colors";
 
-export default function Preview({ project, animated, locked, onToggle }) {
+export default function Preview({
+  project,
+  pageId,
+  onNavigate,
+  animated,
+  locked,
+  onToggle,
+}) {
   const [device, setDevice] = useState("mobile");
   const [doc, setDoc] = useState("");
+  const [nonce, setNonce] = useState(0);
   const frame = useRef(null);
   const scroll = useRef(0);
+  const anchorRef = useRef("");
+  const lastPage = useRef(pageId);
 
-  // the preview reports how far it is scrolled, so edits do not jump back to the top
+  // messages from the preview: where it is scrolled, and links to other pages
   useEffect(() => {
     const onMessage = (e) => {
       if (
-        e.source === frame.current?.contentWindow &&
-        e.data?.source === "studio-preview"
-      ) {
+        e.source !== frame.current?.contentWindow ||
+        e.data?.source !== "studio-preview"
+      )
+        return;
+
+      if (e.data.type === "navigate") {
+        anchorRef.current = e.data.section || "";
+        onNavigate(e.data.pageId);
+        setNonce((n) => n + 1);
+      } else if (e.data.type === "scroll") {
         scroll.current = e.data.y;
       }
     };
+
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, []);
+  }, [onNavigate]);
 
   useEffect(() => {
     const id = setTimeout(() => {
+      const changedPage = lastPage.current !== pageId;
+      lastPage.current = pageId;
+
+      const anchor = anchorRef.current;
+      anchorRef.current = "";
+
       const site = buildSite(project, {
         mode: "preview",
         animated,
-        scrollY: animated ? 0 : scroll.current,
+        pageId,
+        anchor,
+        scrollY: animated || changedPage || anchor ? 0 : scroll.current,
       });
       setDoc(site.html);
     }, 250);
+
     return () => clearTimeout(id);
-  }, [project, animated]);
+  }, [project, pageId, animated, nonce]);
 
   const openFull = () => {
-    const site = buildSite(project, { mode: "preview", animated: true });
+    const site = buildSite(project, { mode: "preview", animated: true, pageId });
     window.open(
       URL.createObjectURL(new Blob([site.html], { type: "text/html" })),
       "_blank"

@@ -1,12 +1,15 @@
 import { useRef, useState } from "react";
 import { ImagePlus, Trash2 } from "lucide-react";
 import { compressImage, imageBytes } from "../images";
+import { resolveImage, saveImage } from "../imageStore";
 import { TextField } from "./Field";
 
 export default function ImageField({ label, hint, value, onChange, keepAlpha = false }) {
   const input = useRef(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+
+  const picture = resolveImage(value.src);
 
   const pick = async (e) => {
     const file = e.target.files?.[0];
@@ -15,8 +18,18 @@ export default function ImageField({ label, hint, value, onChange, keepAlpha = f
 
     setBusy(true);
     setError("");
+
     try {
-      onChange({ ...value, src: await compressImage(file, { keepAlpha }) });
+      const dataUrl = await compressImage(file, { keepAlpha });
+
+      let src = dataUrl;
+      try {
+        src = await saveImage(dataUrl);
+      } catch {
+        /* storage is blocked, so the photo stays inside the project */
+      }
+
+      onChange({ ...value, src });
     } catch {
       setError("That picture could not be used. Try a JPG, PNG or WebP file.");
     } finally {
@@ -29,12 +42,8 @@ export default function ImageField({ label, hint, value, onChange, keepAlpha = f
       <p className="text-sm font-bold">{label}</p>
 
       <div className="flex items-center gap-3">
-        {value.src ? (
-          <img
-            src={value.src}
-            alt=""
-            className="h-16 w-16 shrink-0 rounded-xl object-cover"
-          />
+        {picture ? (
+          <img src={picture} alt="" className="h-16 w-16 shrink-0 rounded-xl object-cover" />
         ) : (
           <div className="grid h-16 w-16 shrink-0 place-items-center rounded-xl border border-dashed border-paper/20 text-paper/40">
             <ImagePlus size={20} />
@@ -61,19 +70,12 @@ export default function ImageField({ label, hint, value, onChange, keepAlpha = f
           )}
         </div>
 
-        <input
-          ref={input}
-          type="file"
-          accept="image/*"
-          onChange={pick}
-          className="sr-only"
-          aria-label={label}
-        />
+        <input ref={input} type="file" accept="image/*" onChange={pick} className="sr-only" aria-label={label} />
       </div>
 
-      {value.src && (
+      {picture && (
         <p className="text-xs text-paper/50">
-          Saved as a light WebP picture ({Math.round(imageBytes(value.src) / 1024)} KB).
+          Saved as a light WebP picture ({Math.round(imageBytes(picture) / 1024)} KB).
         </p>
       )}
       {hint && <p className="text-xs text-paper/50">{hint}</p>}

@@ -1,16 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { isProject, makeSection } from "./model";
+import { isProject, makeNavItem, makePage, makeSection, migrate } from "./model";
 
 const KEY = "mp-studio-project";
 
 function read() {
   try {
     const parsed = JSON.parse(localStorage.getItem(KEY));
-    return isProject(parsed) ? parsed : null;
+    return isProject(parsed) ? migrate(parsed) : null;
   } catch {
     return null;
   }
 }
+
+const patchPage = (project, pageId, change) => ({
+  ...project,
+  pages: project.pages.map((page) => (page.id === pageId ? change(page) : page)),
+});
 
 // The whole site lives in this browser. Updates are shallow, so typing never copies photos.
 export function useProject() {
@@ -35,41 +40,104 @@ export function useProject() {
     return () => clearTimeout(id);
   }, [project]);
 
+  /* business and look */
   const setBusiness = useCallback(
     (patch) => setProject((p) => ({ ...p, business: { ...p.business, ...patch } })),
     []
   );
-
   const setLook = useCallback(
     (patch) => setProject((p) => ({ ...p, look: { ...p.look, ...patch } })),
     []
   );
 
+  /* sections, always inside one page */
   const setSection = useCallback(
-    (id, patch) =>
-      setProject((p) => ({
-        ...p,
-        sections: p.sections.map((s) => (s.id === id ? { ...s, ...patch } : s)),
-      })),
+    (pageId, id, patch) =>
+      setProject((p) =>
+        patchPage(p, pageId, (page) => ({
+          ...page,
+          sections: page.sections.map((s) => (s.id === id ? { ...s, ...patch } : s)),
+        }))
+      ),
     []
   );
 
-  const addSection = useCallback((type) => {
+  const addSection = useCallback((pageId, type) => {
+    const page = latest.current.pages.find((pg) => pg.id === pageId);
     const section = makeSection(
       type,
-      latest.current.sections.map((s) => s.id)
+      page.sections.map((s) => s.id)
     );
-    setProject((p) => ({ ...p, sections: [...p.sections, section] }));
+    setProject((p) =>
+      patchPage(p, pageId, (pg) => ({ ...pg, sections: [...pg.sections, section] }))
+    );
     return section.id;
   }, []);
 
   const removeSection = useCallback(
-    (id) =>
-      setProject((p) => ({ ...p, sections: p.sections.filter((s) => s.id !== id) })),
+    (pageId, id) =>
+      setProject((p) =>
+        patchPage(p, pageId, (page) => ({
+          ...page,
+          sections: page.sections.filter((s) => s.id !== id),
+        }))
+      ),
     []
   );
 
-  const reorder = useCallback((sections) => setProject((p) => ({ ...p, sections })), []);
+  const reorderSections = useCallback(
+    (pageId, sections) =>
+      setProject((p) => patchPage(p, pageId, (page) => ({ ...page, sections }))),
+    []
+  );
+
+  /* pages */
+  const setPage = useCallback(
+    (pageId, patch) =>
+      setProject((p) => patchPage(p, pageId, (page) => ({ ...page, ...patch }))),
+    []
+  );
+
+  // a new page also gets a menu link, which you can remove
+  const addPage = useCallback((kind) => {
+    const page = makePage(
+      kind,
+      latest.current.pages.map((p) => p.id)
+    );
+    setProject((p) => ({
+      ...p,
+      pages: [...p.pages, page],
+      nav: [
+        ...p.nav,
+        makeNavItem(page.title, {
+          type: "page",
+          value: page.id,
+          message: "",
+          section: "",
+        }),
+      ],
+    }));
+    return page.id;
+  }, []);
+
+  // the last page cannot be removed. Menu links to a removed page go with it.
+  const removePage = useCallback((pageId) => {
+    setProject((p) => {
+      if (p.pages.length <= 1) return p;
+      return {
+        ...p,
+        pages: p.pages.filter((page) => page.id !== pageId),
+        nav: p.nav.filter(
+          (item) => !(item.link?.type === "page" && item.link.value === pageId)
+        ),
+      };
+    });
+  }, []);
+
+  const reorderPages = useCallback((pages) => setProject((p) => ({ ...p, pages })), []);
+
+  /* menu */
+  const setNav = useCallback((nav) => setProject((p) => ({ ...p, nav })), []);
 
   return {
     project,
@@ -81,6 +149,11 @@ export function useProject() {
     setSection,
     addSection,
     removeSection,
-    reorder,
+    reorderSections,
+    setPage,
+    addPage,
+    removePage,
+    reorderPages,
+    setNav,
   };
 }

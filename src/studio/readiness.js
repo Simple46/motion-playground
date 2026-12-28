@@ -1,38 +1,44 @@
 import { intl } from "./generator/escape";
-import { hrefFor } from "./generator/links";
+import { resolveLink } from "./generator/links";
 import { imageBytes } from "./images";
+import { resolveImage } from "./imageStore"
+import { sectionButtons } from "./model"
 
 const MAX_PHOTO_BYTES = 1_500_000;
-
-function allImages(project) {
-  const images = [project.business.logo];
-
-  project.sections
-    .filter((s) => s.visible)
-    .forEach((s) => {
-      if (s.image) images.push(s.image);
-      if (Array.isArray(s.images)) images.push(...s.images);
-    });
-
-  return images.filter((i) => i && i.src);
-}
 
 // Each check says what is wrong and which step fixes it
 export function checkReadiness(project) {
   const b = project.business;
-  const visible = project.sections.filter((s) => s.visible);
-  const images = allImages(project);
+
+  const entries = project.pages.flatMap((page) =>
+    page.sections.filter((s) => s.visible).map((section) => ({ page, section }))
+  );
+
+  const images = [
+    b.logo,
+    ...entries.flatMap(({ section: s }) => [
+      s.image,
+      ...(Array.isArray(s.images) ? s.images : []),
+    ]),
+  ].filter((i) => i && i.src);
 
   const missingAlt = images.filter((i) => !String(i.alt || "").trim()).length;
-  const totalBytes = images.reduce((sum, i) => sum + imageBytes(i.src), 0);
-  const heroButtons = visible
-    .filter((s) => s.type === "hero")
-    .flatMap((s) => [s.primary, s.secondary])
-    .filter((btn) => btn && String(btn.label || "").trim());
-  const brokenButtons = heroButtons.filter((btn) => !hrefFor(btn.link, project)).length;
+   const totalBytes = images.reduce((sum, i) => sum + imageBytes(resolveImage(i.src)), 0);
 
+   const buttons = entries.flatMap(({ page, section }) =>
+    sectionButtons(section).map((btn) => ({ btn, page }))
+  );
+  const brokenButtons = buttons.filter(
+    ({ btn, page }) => !resolveLink(btn.link, project, page)
+  ).length;
+
+  const brokenMenu = project.nav.filter(
+    (item) => !String(item.label || "").trim() || !resolveLink(item.link, project, null)
+  ).length;
+
+  const emptyPages = project.pages.filter((p) => !p.sections.some((s) => s.visible));
+  const home = project.pages[0];
   const whatsappDigits = intl(b.whatsapp).length;
-  const numberOk = !b.whatsapp.trim() || (whatsappDigits >= 10 && whatsappDigits <= 15);
 
   return [
     {
@@ -51,30 +57,53 @@ export function checkReadiness(project) {
     },
     {
       id: "number",
-      ok: numberOk,
+      ok: !b.whatsapp.trim() || (whatsappDigits >= 10 && whatsappDigits <= 15),
       title: "Your WhatsApp number looks right",
       fix: "Use the full number, for example 0803 123 4567 or 234 803 123 4567.",
       step: "business",
     },
     {
+      id: "pages",
+      ok: emptyPages.length === 0,
+      title: "Every page has something on it",
+      fix: `${emptyPages.map((p) => `"${p.title}"`).join(", ")} ${emptyPages.length === 1 ? "has" : "have"} no visible sections. Add one, or delete the page.`,
+      step: "sections",
+    },
+    {
       id: "hero",
-      ok: visible.some((s) => s.type === "hero" && String(s.headline || "").trim()),
-      title: "The page starts with a clear headline",
-      fix: "Add a Hero section with a headline.",
+      ok: home.sections.some(
+        (s) => s.visible && s.type === "hero" && String(s.headline || "").trim()
+      ),
+      title: "The home page starts with a clear headline",
+      fix: "Add a Hero section with a headline to your first page.",
       step: "sections",
     },
     {
       id: "contact-section",
-      ok: visible.some((s) => s.type === "contact"),
-      title: "There is a Contact section",
-      fix: "Add a Contact section so visitors know how to reach you.",
-      step: "sections",
+      ok: entries.some(({ section }) => section.type === "contact"),
+      title: "There is a Contact section somewhere",
+      fix: "Add a Contact section, or a Contact page, so visitors know how to reach you.",
+      step: "pages",
+    },
+    {
+      id: "menu",
+      ok: project.pages.length < 2 || project.nav.length > 0,
+      title: "Your menu is not empty",
+      fix: "You have more than one page, but no menu. Add menu links so visitors can move around.",
+      step: "pages",
+    },
+    {
+      id: "menu-links",
+      ok: brokenMenu === 0,
+      title: "Every menu link works",
+      fix: `${brokenMenu} menu link${brokenMenu === 1 ? " has" : "s have"} no label or no working destination.`,
+      step: "pages",
     },
     {
       id: "buttons",
       ok: brokenButtons === 0,
       title: "Every button goes somewhere",
-      fix: `${brokenButtons} button${brokenButtons === 1 ? " has" : "s have"} no working link. Check the Hero buttons.`,
+      fix: `${brokenButtons} button${brokenButtons === 1 ? " has" : "s have"} no working link. Check the buttons in your sections.`,
       step: "sections",
     },
     {

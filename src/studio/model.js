@@ -1,9 +1,25 @@
 import { motionPresets } from "../theme/presets";
 
-export const STUDIO_VERSION = 1;
+export const STUDIO_VERSION = 2;
+
+const tag = () => Math.random().toString(36).slice(2, 7);
 
 export const emptyImage = () => ({ src: "", alt: "" });
-export const noLink = () => ({ type: "none", value: "", message: "" });
+export const noLink = () => ({ type: "none", value: "", message: "", section: "" });
+export const pageLink = (pageId, section = "") => ({
+  type: "page",
+  value: pageId,
+  message: "",
+  section,
+});
+export const emptyButton = () => ({ label: "", link: noLink() });
+
+export const slugify = (text = "") =>
+  text
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 
 /* ---------- Sections ---------- */
 export const SECTION_TYPES = {
@@ -31,15 +47,10 @@ export const SECTION_TYPES = {
     label: "Contact",
     text: "Buttons for WhatsApp, calling, email and directions.",
   },
-};
 
-const MENU_LABELS = {
-  hero: "Home",
-  about: "About",
-  services: "Services",
-  gallery: "Gallery",
-  testimonials: "Reviews",
-  contact: "Contact",
+    pricing: { label: "Pricing", text: "Two or three plans or packages, so visitors can compare and choose." },
+  faq: { label: "Questions and answers", text: "Answer what customers always ask, before they have to ask." },
+  numbers: { label: "Numbers", text: "Big figures that count up, like customers served or years open." },
 };
 
 const DEFAULTS = {
@@ -49,9 +60,14 @@ const DEFAULTS = {
       "Tell visitors in one sentence what you do and why they should choose you.",
     primary: {
       label: "Chat on WhatsApp",
-      link: { type: "whatsapp", value: "", message: "Hello, I would like to know more." },
+      link: {
+        type: "whatsapp",
+        value: "",
+        message: "Hello, I would like to know more.",
+        section: "",
+      },
     },
-    secondary: { label: "", link: noLink() },
+    secondary: emptyButton(),
     image: emptyImage(),
   }),
   about: () => ({
@@ -59,6 +75,7 @@ const DEFAULTS = {
     text: "Write a short story about your business: who you are, what you do and what makes you different.",
     points: ["", "", ""],
     image: emptyImage(),
+    button: emptyButton(),
   }),
   services: () => ({
     title: "What we offer",
@@ -68,6 +85,7 @@ const DEFAULTS = {
       { title: "Second service", text: "Describe it in a sentence or two.", price: "" },
       { title: "Third service", text: "Describe it in a sentence or two.", price: "" },
     ],
+    button: emptyButton(),
   }),
   gallery: () => ({ title: "Gallery", images: [] }),
   testimonials: () => ({
@@ -88,6 +106,30 @@ const DEFAULTS = {
     showEmail: true,
     showDirections: true,
   }),
+
+    pricing: () => ({
+    title: "Our prices",
+    intro: "",
+    items: [
+      { name: "Basic", price: "₦10,000", note: "per order", features: "One thing included\nAnother thing included", featured: false, button: emptyButton() },
+      { name: "Standard", price: "₦25,000", note: "per order", features: "Everything in Basic\nSomething extra", featured: true, button: emptyButton() },
+    ],
+  }),
+  faq: () => ({
+    title: "Common questions",
+    items: [
+      { question: "How do I order?", answer: "Write the answer here in a sentence or two." },
+      { question: "Do you deliver?", answer: "Write the answer here in a sentence or two." },
+    ],
+  }),
+  numbers: () => ({
+    title: "",
+    items: [
+      { value: "500+", label: "Happy customers" },
+      { value: "5", label: "Years in business" },
+      { value: "24h", label: "Average delivery" },
+    ],
+  }),
 };
 
 // ids double as page anchors, so they stay readable: "services", "services-2"
@@ -103,12 +145,93 @@ export function makeSection(type, existingIds = [], overrides = {}) {
     id,
     type,
     visible: true,
-    menu: type !== "hero",
-    menuLabel: MENU_LABELS[type],
     animation: "fade-up",
     ...DEFAULTS[type](),
     ...overrides,
   };
+}
+
+export const sectionTitle = (s) =>
+  s.title || s.headline || SECTION_TYPES[s.type]?.label || "Section";
+
+/* ---------- Pages and menu ---------- */
+export const PAGE_KINDS = [
+  {
+    id: "about",
+    title: "About",
+    text: "Your story, and why customers can trust you.",
+    sections: ["about", "testimonials"],
+  },
+  {
+    id: "services",
+    title: "Services",
+    text: "A list of what you sell, with prices.",
+    sections: ["services"],
+  },
+  {
+    id: "gallery",
+    title: "Gallery",
+    text: "Photos of your work or products.",
+    sections: ["gallery"],
+  },
+  {
+    id: "contact",
+    title: "Contact",
+    text: "WhatsApp, call, email and directions.",
+    sections: ["contact"],
+  },
+  {
+    id: "empty",
+    title: "New page",
+    text: "Start empty and add your own sections.",
+    sections: [],
+  },
+];
+
+export function makePage(kind, existingIds = []) {
+  const base = slugify(kind.title) || "page";
+  let id = base;
+  let n = 2;
+  while (existingIds.includes(id)) {
+    id = `${base}-${n}`;
+    n += 1;
+  }
+
+  const ids = [];
+  const sections = kind.sections.map((type) => {
+    const section = makeSection(type, ids);
+    ids.push(section.id);
+    return section;
+  });
+
+  return { id, title: kind.title, description: "", sections };
+}
+
+export const makeNavItem = (label, link) => ({ id: `nav-${tag()}`, label, link });
+
+// The first page is always the homepage (index.html). The others are named after their titles.
+export function pageSlugs(pages) {
+  const used = new Set(["index", "404"]);
+  const slugs = new Map();
+
+  pages.forEach((page, i) => {
+    if (i === 0) {
+      slugs.set(page.id, "index");
+      return;
+    }
+
+    const base = slugify(page.title) || "page";
+    let slug = base;
+    let n = 2;
+    while (used.has(slug)) {
+      slug = `${base}-${n}`;
+      n += 1;
+    }
+    used.add(slug);
+    slugs.set(page.id, slug);
+  });
+
+  return slugs;
 }
 
 /* ---------- Business and look ---------- */
@@ -124,6 +247,7 @@ export const defaultBusiness = () => ({
   mapLink: "",
   instagram: "",
   floatingWhatsapp: true,
+  headerCta: true,
   credit: true,
 });
 
@@ -299,9 +423,14 @@ export const LINK_TYPES = [
     text: "The button stays hidden until you choose where it goes.",
   },
   {
+    id: "page",
+    label: "A page on this website",
+    text: "Takes the visitor to another page of your site. You can even pick a spot on that page.",
+  },
+  {
     id: "section",
     label: "A section on this page",
-    text: "Scrolls the visitor to another part of the page.",
+    text: "Scrolls the visitor to another part of the same page.",
   },
   {
     id: "whatsapp",
@@ -325,15 +454,55 @@ export const LINK_TYPES = [
   },
 ];
 
-/* ---------- Helpers ---------- */
+/* ---------- Saved projects ---------- */
+// Version 1 had one page. Its sections become the Home page, and its menu choices become menu links.
+export function migrate(project) {
+  if (project.version === STUDIO_VERSION) return project;
+
+  const sections = project.sections.map((s) => {
+    const clean = { ...s };
+    delete clean.menu;
+    delete clean.menuLabel;
+    return clean;
+  });
+
+  const nav = project.sections
+    .filter((s) => s.menu && String(s.menuLabel || "").trim())
+    .map((s) => makeNavItem(s.menuLabel, pageLink("home", s.id)));
+
+  return {
+    version: STUDIO_VERSION,
+    business: { ...defaultBusiness(), ...project.business },
+    look: { ...defaultLook(), ...project.look },
+    pages: [{ id: "home", title: "Home", description: "", sections }],
+    nav,
+  };
+}
+
 export const isProject = (p) =>
   Boolean(
-    p && p.version === STUDIO_VERSION && p.business && p.look && Array.isArray(p.sections)
+    p &&
+    p.business &&
+    p.look &&
+    ((p.version === 1 && Array.isArray(p.sections)) ||
+      (p.version === STUDIO_VERSION &&
+        Array.isArray(p.pages) &&
+        p.pages.length > 0 &&
+        Array.isArray(p.nav)))
   );
 
-export const slugify = (text = "") =>
-  text
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+
+  export const moveItem = (items, index, delta) => {
+  const target = index + delta;
+  if (target < 0 || target >= items.length) return items;
+
+  const next = [...items];
+  [next[index], next[target]] = [next[target], next[index]];
+  return next;
+};
+
+// Every button a section can contain, so the checks and the site map see them all
+export const sectionButtons = (s) =>
+  [s.primary, s.secondary, s.button, ...(Array.isArray(s.items) ? s.items.map((i) => i.button) : [])].filter(
+    (btn) => btn && String(btn.label || "").trim()
+  );

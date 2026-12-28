@@ -89,6 +89,29 @@ p{margin:0 0 1rem}
   html{scroll-behavior:auto}
   .js [data-anim],.js [data-anim]>[data-item]{opacity:1!important;transform:none!important;filter:none!important;transition:none!important}
 }
+  .nav a[aria-current="page"]{color:var(--text)!important}
+.footer-nav{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;margin:0 0 1rem}
+.footer-nav a{color:var(--muted);text-decoration:none}
+.footer-nav a:hover{color:var(--text)}
+.more{margin-top:1.75rem}
+
+
+.numbers{display:grid;gap:1.5rem;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:2rem;text-align:center}
+.figure{display:block;font-family:var(--font-heading);font-size:clamp(2.2rem,6vw,3.6rem);font-weight:700;line-height:1.1;color:var(--accent)}
+.stat-label{color:var(--muted)}
+.plans{align-items:stretch}
+.plan{display:flex;flex-direction:column}
+.plan.featured{outline:2px solid var(--accent)}
+.card .plan-price{color:var(--text);font-family:var(--font-heading);font-size:1.8rem;font-weight:700;margin:.25rem 0 1rem}
+.plan-price span{color:var(--muted);font-size:.95rem;font-weight:500}
+.plan .actions{margin-top:auto;padding-top:1.25rem}
+.faq{display:grid;gap:.75rem;margin-top:1.5rem;max-width:46rem}
+.faq-item{background:var(--surface);border-radius:var(--radius);padding:1rem 1.25rem}
+.faq-item summary{display:flex;justify-content:space-between;gap:1rem;cursor:pointer;font-weight:600;list-style:none}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary::after{content:"+";color:var(--accent);font-size:1.4rem;line-height:1}
+.faq-item[open] summary::after{content:"\\2212"}
+.faq-item div{margin-top:.75rem;color:var(--muted)}
 `;
 
 const HOVER_CSS = {
@@ -108,6 +131,7 @@ export function buildCss(project, { animated = true } = {}) {
   return `:root{--bg:${palette.bg};--text:${palette.text};--muted:${palette.muted};--surface:${palette.surface};--accent:${accent};--accent-ink:${accentInk};--radius:${radius.value};--font-heading:${font.heading};--font-body:${font.body};--ease:cubic-bezier(.22,1,.36,1);--dur:${ease.duration}s;--stagger:${ease.stagger}s}
 @supports (transition-timing-function:linear(0,1)){:root{--ease:${ease.linear}}}
 ${BASE}
+
 ${HOVER_CSS[project.look.hover] ?? ""}
 ${animated ? "" : STATIC_PREVIEW}`;
 }

@@ -1,6 +1,6 @@
 import { ANIMATION_IDS } from "../model";
 import { esc, list, safeUrl } from "./escape";
-import { hrefFor, instagram } from "./links";
+import { anchorAttrs, instagram, resolveLink } from "./links";
 
 const animAttr = (name) =>
   ANIMATION_IDS.includes(name) && name !== "none" ? ` data-anim="${name}"` : "";
@@ -19,15 +19,20 @@ const paragraphs = (text = "") =>
     .map((p) => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`)
     .join("");
 
-export function button(btn, className, project) {
+export function button(btn, className, ctx) {
   if (!btn || !String(btn.label || "").trim()) return "";
 
-  const href = hrefFor(btn.link, project);
-  if (!href) return "";
-
-  const external = /^https?:/i.test(href);
-  return `<a class="${className}" href="${esc(href)}"${external ? ' target="_blank" rel="noopener"' : ""}>${esc(btn.label)}</a>`;
+  const resolved = resolveLink(btn.link, ctx.project, ctx.page);
+  return resolved
+    ? `<a class="${className}"${anchorAttrs(resolved, ctx.mode)}>${esc(btn.label)}</a>`
+    : "";
 }
+
+// an optional extra button at the end of a section
+const more = (btn, ctx) => {
+  const html = button(btn, "btn", ctx);
+  return html ? `<div class="actions more">${html}</div>` : "";
+};
 
 const wrapSection = (s, inner) =>
   `<section id="${esc(s.id)}" class="section section-${esc(s.type)}"><div class="wrap">${inner}</div></section>`;
@@ -37,11 +42,18 @@ const heading = (s, title, intro) =>
     ? `<div class="head"${headAttr(s)}>${title ? `<h2>${esc(title)}</h2>` : ""}${intro ? `<p class="lead">${esc(intro)}</p>` : ""}</div>`
     : "";
 
+
+    // "500+" becomes a number to count up to, with "+" kept on the end
+function numberParts(raw) {
+  const match = String(raw).match(/^(\D*?)(\d[\d,]*\.?\d*)(.*)$/);
+  return match ? { prefix: match[1], value: match[2].replace(/,/g, ""), suffix: match[3] } : null;
+}
+
 export const renderers = {
   hero(s, ctx) {
     const image = ctx.img(s.image, { eager: true });
-    const primary = button(s.primary, "btn", ctx.project);
-    const secondary = button(s.secondary, "btn ghost", ctx.project);
+    const primary = button(s.primary, "btn", ctx);
+    const secondary = button(s.secondary, "btn ghost", ctx);
     const actions =
       primary || secondary ? `<div class="actions">${primary}${secondary}</div>` : "";
 
@@ -54,11 +66,11 @@ export const renderers = {
 
     return wrapSection(
       s,
-      `<div class="split${image ? " has-image" : ""}"${animAttr(s.animation)}><div${item(0)}><h2>${esc(s.title)}</h2><div class="prose">${paragraphs(s.text)}</div>${points.length ? `<ul class="checks">${points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}</div>${image ? `<div class="split-image"${item(1)}>${image}</div>` : ""}</div>`
+      `<div class="split${image ? " has-image" : ""}"${animAttr(s.animation)}><div${item(0)}><h2>${esc(s.title)}</h2><div class="prose">${paragraphs(s.text)}</div>${points.length ? `<ul class="checks">${points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}${more(s.button, ctx)}</div>${image ? `<div class="split-image"${item(1)}>${image}</div>` : ""}</div>`
     );
   },
 
-  services(s) {
+  services(s, ctx) {
     const cards = list(s.items)
       .filter((it) => String(it.title || "").trim() || String(it.text || "").trim())
       .map(
@@ -69,7 +81,7 @@ export const renderers = {
 
     return wrapSection(
       s,
-      `${heading(s, s.title, s.intro)}<div class="cards"${animAttr(s.animation)}>${cards}</div>`
+      `${heading(s, s.title, s.intro)}<div class="cards"${animAttr(s.animation)}>${cards}</div>${more(s.button, ctx)}`
     );
   },
 
@@ -105,29 +117,29 @@ export const renderers = {
   },
 
   contact(s, ctx) {
-    const { project } = ctx;
+    const { project, page, mode } = ctx;
     const b = project.business;
+    const pick = (type, message = "") =>
+      resolveLink({ type, value: "", message }, project, page);
 
-    const whatsapp = hrefFor(
-      { type: "whatsapp", message: "Hello, I found you on your website." },
-      project
-    );
-    const call = hrefFor({ type: "phone" }, project);
-    const email = hrefFor({ type: "email" }, project);
-    const map = safeUrl(b.mapLink);
+    const whatsapp = pick("whatsapp", "Hello, I found you on your website.");
+    const call = pick("phone");
+    const email = pick("email");
+    const mapHref = safeUrl(b.mapLink);
+    const map = mapHref ? { href: mapHref } : null;
     const insta = instagram(b.instagram);
 
     const actions = [
       s.showWhatsapp &&
         whatsapp &&
-        `<a class="btn" href="${esc(whatsapp)}" target="_blank" rel="noopener">Chat on WhatsApp</a>`,
-      s.showCall && call && `<a class="btn ghost" href="${esc(call)}">Call us</a>`,
+        `<a class="btn"${anchorAttrs(whatsapp, mode)}>Chat on WhatsApp</a>`,
+      s.showCall && call && `<a class="btn ghost"${anchorAttrs(call, mode)}>Call us</a>`,
       s.showEmail &&
         email &&
-        `<a class="btn ghost" href="${esc(email)}">Send an email</a>`,
+        `<a class="btn ghost"${anchorAttrs(email, mode)}>Send an email</a>`,
       s.showDirections &&
         map &&
-        `<a class="btn ghost" href="${esc(map)}" target="_blank" rel="noopener">Get directions</a>`,
+        `<a class="btn ghost"${anchorAttrs(map, mode)}>Get directions</a>`,
     ]
       .filter(Boolean)
       .join("");
@@ -146,5 +158,51 @@ export const renderers = {
       s,
       `<div${headAttr(s)}><h2>${esc(s.title)}</h2>${s.text ? `<p class="lead">${esc(s.text)}</p>` : ""}${actions ? `<div class="contact-actions">${actions}</div>` : ""}${details ? `<div class="details">${details}</div>` : ""}</div>`
     );
+  },
+
+
+    pricing(s, ctx) {
+    const plans = list(s.items)
+      .filter((p) => String(p.name || "").trim())
+      .map((p, i) => {
+        const features = String(p.features || "")
+          .split("\n")
+          .map((f) => f.trim())
+          .filter(Boolean);
+        const action = button(p.button, p.featured ? "btn" : "btn ghost", ctx);
+
+        return `<article class="card plan${p.featured ? " featured" : ""}"${item(i)}><h3>${esc(p.name)}</h3><p class="plan-price">${esc(p.price)}${p.note ? ` <span>${esc(p.note)}</span>` : ""}</p>${features.length ? `<ul class="checks">${features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}${action ? `<div class="actions more">${action}</div>` : ""}</article>`;
+      })
+      .join("");
+
+    return wrapSection(s, `${heading(s, s.title, s.intro)}<div class="cards plans"${animAttr(s.animation)}>${plans}</div>`);
+  },
+
+  faq(s) {
+    const rows = list(s.items)
+      .filter((q) => String(q.question || "").trim())
+      .map(
+        (q, i) =>
+          `<details class="faq-item"${item(i)}><summary>${esc(q.question)}</summary><div>${paragraphs(q.answer)}</div></details>`
+      )
+      .join("");
+
+    return wrapSection(s, `${heading(s, s.title)}<div class="faq"${animAttr(s.animation)}>${rows}</div>`);
+  },
+
+  numbers(s) {
+    const stats = list(s.items)
+      .filter((it) => String(it.value || "").trim())
+      .map((it, i) => {
+        const parts = numberParts(it.value);
+        const figure = parts
+          ? `<span class="figure" data-count="${esc(parts.value)}" data-prefix="${esc(parts.prefix)}" data-suffix="${esc(parts.suffix)}">${esc(it.value)}</span>`
+          : `<span class="figure">${esc(it.value)}</span>`;
+
+        return `<div class="stat"${item(i)}>${figure}<span class="stat-label">${esc(it.label)}</span></div>`;
+      })
+      .join("");
+
+    return stats ? wrapSection(s, `${heading(s, s.title)}<div class="numbers"${animAttr(s.animation)}>${stats}</div>`) : "";
   },
 };

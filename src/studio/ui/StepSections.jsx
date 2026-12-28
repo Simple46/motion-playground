@@ -3,11 +3,11 @@ import { Reorder, useDragControls } from "motion/react";
 import { Eye, EyeOff, GripVertical, Plus, Trash2 } from "lucide-react";
 import Coach from "./Coach";
 import SectionFields from "./SectionFields";
-import { SECTION_TYPES } from "../model";
+import { moveItem, SECTION_TYPES, sectionTitle } from "../model"
+import MoveButtons from "./MoveButtons";
 
 function SectionRow({ section, selected, onSelect, onToggle, onRemove }) {
   const controls = useDragControls();
-  const title = section.title || section.headline || SECTION_TYPES[section.type].label;
 
   return (
     <Reorder.Item
@@ -35,7 +35,7 @@ function SectionRow({ section, selected, onSelect, onToggle, onRemove }) {
         <span
           className={`block truncate text-sm font-bold ${section.visible ? "" : "opacity-50"}`}
         >
-          {title}
+          {sectionTitle(section)}
         </span>
         <span className="label">{SECTION_TYPES[section.type].label}</span>
       </button>
@@ -61,40 +61,39 @@ function SectionRow({ section, selected, onSelect, onToggle, onRemove }) {
   );
 }
 
-export default function StepSections({ studio }) {
-  const { project, addSection, removeSection, setSection, reorder } = studio;
-  const [selected, setSelected] = useState(project.sections[0]?.id ?? null);
-  const current = project.sections.find((s) => s.id === selected);
+// kept separate and keyed by page, so the selection resets when you switch pages
+function SectionsEditor({ studio, page }) {
+  const { project, addSection, removeSection, setSection, reorderSections } = studio;
+  const [selected, setSelected] = useState(page.sections[0]?.id ?? null);
+  const current = page.sections.find((s) => s.id === selected);
 
-  const add = (type) => setSelected(addSection(type));
+  const add = (type) => setSelected(addSection(page.id, type));
   const remove = (id) => {
-    removeSection(id);
+    removeSection(page.id, id);
     if (selected === id) setSelected(null);
   };
 
   return (
-    <div className="space-y-5">
-      <Coach title="Build your page, one section at a time">
-        <p>
-          Your page is a stack of sections. Drag the handle to change the order, tap the
-          eye to hide one, and tap a section's name to edit it.
-        </p>
-        <p>Keep it short. Visitors on phones rarely scroll past five or six sections.</p>
-      </Coach>
+    <>
+      {page.sections.length === 0 && (
+        <p className="text-sm text-paper/60">This page is empty. Add a section below.</p>
+      )}
 
       <Reorder.Group
         axis="y"
-        values={project.sections}
-        onReorder={reorder}
+        values={page.sections}
+        onReorder={(sections) => reorderSections(page.id, sections)}
         className="space-y-2"
       >
-        {project.sections.map((section) => (
+        {page.sections.map((section) => (
           <SectionRow
             key={section.id}
             section={section}
             selected={section.id === selected}
             onSelect={() => setSelected(section.id)}
-            onToggle={() => setSection(section.id, { visible: !section.visible })}
+            onToggle={() =>
+              setSection(page.id, section.id, { visible: !section.visible })
+            }
             onRemove={() => remove(section.id)}
           />
         ))}
@@ -121,17 +120,65 @@ export default function StepSections({ studio }) {
 
       {current && (
         <section className="space-y-4 rounded-3xl border border-accent/30 p-5">
-          <p className="label text-accent">
-            Editing: {SECTION_TYPES[current.type].label}
-          </p>
+                   <div className="flex items-center justify-between gap-2">
+            <p className="label text-accent">Editing: {SECTION_TYPES[current.type].label}</p>
+            <MoveButtons
+              index={page.sections.indexOf(current)}
+              count={page.sections.length}
+              onMove={(delta) =>
+                reorderSections(page.id, moveItem(page.sections, page.sections.indexOf(current), delta))
+              }
+            />
+          </div>
           <SectionFields
             key={current.id}
             section={current}
             project={project}
-            onChange={(patch) => setSection(current.id, patch)}
+            page={page}
+            onChange={(patch) => setSection(page.id, current.id, patch)}
           />
         </section>
       )}
+    </>
+  );
+}
+
+export default function StepSections({ studio, page, setPageId }) {
+  const { project } = studio;
+
+  return (
+    <div className="space-y-5">
+      <Coach title="Build each page, one section at a time">
+        <p>
+          Pick a page, then add sections to it. Drag the handle to change the order, tap
+          the eye to hide one, and tap a section's name to edit it.
+        </p>
+        <p>The top menu and the pages themselves are managed in the Pages step.</p>
+      </Coach>
+
+      <div>
+        <p className="label mb-3">Page you are editing</p>
+        <div className="flex flex-wrap gap-2">
+          {project.pages.map((p, i) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => setPageId(p.id)}
+              aria-pressed={p.id === page.id}
+              className={`label rounded-full border px-4 py-2 transition-colors ${
+                p.id === page.id
+                  ? "border-accent bg-accent !text-ink"
+                  : "border-paper/15 hover:border-accent hover:text-accent"
+              }`}
+            >
+              {p.title}
+              {i === 0 ? " (home)" : ""}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <SectionsEditor key={page.id} studio={studio} page={page} />
     </div>
   );
 }
