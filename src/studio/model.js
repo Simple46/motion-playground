@@ -1,6 +1,6 @@
 import { motionPresets } from "../theme/presets";
 
-export const STUDIO_VERSION = 2;
+export const STUDIO_VERSION = 3;
 
 const tag = () => Math.random().toString(36).slice(2, 7);
 
@@ -27,34 +27,51 @@ export const SECTION_TYPES = {
     label: "Hero",
     text: "The first thing visitors see: your headline, one sentence and your main button.",
   },
+  features: {
+    label: "Why choose us",
+    text: "Three to six short points, each with an icon.",
+  },
   about: {
     label: "About",
     text: "Tell your story and give people a reason to trust you.",
   },
   services: {
     label: "Services or products",
-    text: "Cards that show what you sell, with a short description and a price.",
+    text: "Cards that show what you sell, with an icon, a short description and a price.",
+  },
+  projects: {
+    label: "Projects",
+    text: "Cards with a picture, a short description, tags and a link. Great for portfolios.",
   },
   gallery: {
     label: "Gallery",
     text: "A grid of photos of your work, products or place.",
   },
+  pricing: {
+    label: "Pricing",
+    text: "Two or three plans or packages, so visitors can compare and choose.",
+  },
+  numbers: {
+    label: "Numbers",
+    text: "Big figures that count up, like customers served or years open.",
+  },
   testimonials: {
     label: "Testimonials",
     text: "Short quotes from happy customers. People trust other customers.",
+  },
+  faq: {
+    label: "Questions and answers",
+    text: "Answer what customers always ask, before they have to ask.",
   },
   contact: {
     label: "Contact",
     text: "Buttons for WhatsApp, calling, email and directions.",
   },
-
-    pricing: { label: "Pricing", text: "Two or three plans or packages, so visitors can compare and choose." },
-  faq: { label: "Questions and answers", text: "Answer what customers always ask, before they have to ask." },
-  numbers: { label: "Numbers", text: "Big figures that count up, like customers served or years open." },
 };
 
 const DEFAULTS = {
   hero: () => ({
+    eyebrow: "",
     headline: "Welcome to our business",
     subheadline:
       "Tell visitors in one sentence what you do and why they should choose you.",
@@ -70,6 +87,27 @@ const DEFAULTS = {
     secondary: emptyButton(),
     image: emptyImage(),
   }),
+  features: () => ({
+    title: "Why choose us",
+    intro: "",
+    items: [
+      {
+        icon: "ShieldCheck",
+        title: "Reliable",
+        text: "Say in a sentence why customers can count on you.",
+      },
+      {
+        icon: "Zap",
+        title: "Fast",
+        text: "Say in a sentence how quickly you get things done.",
+      },
+      {
+        icon: "Heart",
+        title: "Friendly",
+        text: "Say in a sentence what it feels like to work with you.",
+      },
+    ],
+  }),
   about: () => ({
     title: "About us",
     text: "Write a short story about your business: who you are, what you do and what makes you different.",
@@ -81,13 +119,78 @@ const DEFAULTS = {
     title: "What we offer",
     intro: "",
     items: [
-      { title: "First service", text: "Describe it in a sentence or two.", price: "" },
-      { title: "Second service", text: "Describe it in a sentence or two.", price: "" },
-      { title: "Third service", text: "Describe it in a sentence or two.", price: "" },
+      {
+        icon: "Star",
+        title: "First service",
+        text: "Describe it in a sentence or two.",
+        price: "",
+      },
+      {
+        icon: "Star",
+        title: "Second service",
+        text: "Describe it in a sentence or two.",
+        price: "",
+      },
+      {
+        icon: "Star",
+        title: "Third service",
+        text: "Describe it in a sentence or two.",
+        price: "",
+      },
     ],
     button: emptyButton(),
   }),
+  projects: () => ({
+    title: "Selected work",
+    intro: "",
+    items: [
+      {
+        title: "Project one",
+        text: "A short note about the problem you solved and what you made.",
+        tags: "Design, Development",
+        image: emptyImage(),
+        button: emptyButton(),
+      },
+      {
+        title: "Project two",
+        text: "A short note about the problem you solved and what you made.",
+        tags: "Design",
+        image: emptyImage(),
+        button: emptyButton(),
+      },
+    ],
+  }),
   gallery: () => ({ title: "Gallery", images: [] }),
+  pricing: () => ({
+    title: "Our prices",
+    intro: "",
+    items: [
+      {
+        name: "Basic",
+        price: "₦10,000",
+        note: "per order",
+        features: "One thing included\nAnother thing included",
+        featured: false,
+        button: emptyButton(),
+      },
+      {
+        name: "Standard",
+        price: "₦25,000",
+        note: "per order",
+        features: "Everything in Basic\nSomething extra",
+        featured: true,
+        button: emptyButton(),
+      },
+    ],
+  }),
+  numbers: () => ({
+    title: "",
+    items: [
+      { value: "500+", label: "Happy customers" },
+      { value: "5", label: "Years in business" },
+      { value: "24h", label: "Average delivery" },
+    ],
+  }),
   testimonials: () => ({
     title: "What customers say",
     items: [
@@ -98,6 +201,19 @@ const DEFAULTS = {
       },
     ],
   }),
+  faq: () => ({
+    title: "Common questions",
+    items: [
+      {
+        question: "How do I order?",
+        answer: "Write the answer here in a sentence or two.",
+      },
+      {
+        question: "Do you deliver?",
+        answer: "Write the answer here in a sentence or two.",
+      },
+    ],
+  }),
   contact: () => ({
     title: "Get in touch",
     text: "We reply quickly. Tap a button to reach us.",
@@ -105,30 +221,6 @@ const DEFAULTS = {
     showCall: true,
     showEmail: true,
     showDirections: true,
-  }),
-
-    pricing: () => ({
-    title: "Our prices",
-    intro: "",
-    items: [
-      { name: "Basic", price: "₦10,000", note: "per order", features: "One thing included\nAnother thing included", featured: false, button: emptyButton() },
-      { name: "Standard", price: "₦25,000", note: "per order", features: "Everything in Basic\nSomething extra", featured: true, button: emptyButton() },
-    ],
-  }),
-  faq: () => ({
-    title: "Common questions",
-    items: [
-      { question: "How do I order?", answer: "Write the answer here in a sentence or two." },
-      { question: "Do you deliver?", answer: "Write the answer here in a sentence or two." },
-    ],
-  }),
-  numbers: () => ({
-    title: "",
-    items: [
-      { value: "500+", label: "Happy customers" },
-      { value: "5", label: "Years in business" },
-      { value: "24h", label: "Average delivery" },
-    ],
   }),
 };
 
@@ -167,6 +259,18 @@ export const PAGE_KINDS = [
     title: "Services",
     text: "A list of what you sell, with prices.",
     sections: ["services"],
+  },
+  {
+    id: "work",
+    title: "Work",
+    text: "Projects with pictures and links.",
+    sections: ["projects"],
+  },
+  {
+    id: "pricing",
+    title: "Pricing",
+    text: "Plans, and answers to common questions.",
+    sections: ["pricing", "faq"],
   },
   {
     id: "gallery",
@@ -253,67 +357,74 @@ export const defaultBusiness = () => ({
 
 export const defaultLook = () => ({
   palette: "fresh",
+  mode: "light", // light | dark | auto
+  modeToggle: false,
   brand: "",
+  accent2: "",
+  custom: {
+    light: { bg: "", text: "", surface: "" },
+    dark: { bg: "", text: "", surface: "" },
+  },
   font: "system",
+  customFont: { heading: "", headingQuery: "", body: "", bodyQuery: "" },
   feel: "smooth",
   hover: "lift",
   radius: "soft",
+  spacing: "comfortable",
+  textSpacing: "normal",
+  heroGlow: true,
+  gradientButtons: false,
 });
 
+// every palette has a light and a dark version
 export const PALETTES = [
   {
     id: "fresh",
-    name: "Fresh",
-    bg: "#ffffff",
-    text: "#0f172a",
-    muted: "#64748b",
-    surface: "#f1f5f9",
-    accent: "#16a34a",
-  },
-  {
-    id: "warm",
-    name: "Warm",
-    bg: "#fff8f0",
-    text: "#2b1d14",
-    muted: "#7c6a5c",
-    surface: "#ffedd5",
-    accent: "#ea580c",
+    name: "Emerald",
+    light: { bg: "#ffffff", text: "#0f172a", accent: "#059669" },
+    dark: { bg: "#0b1210", text: "#ecfdf5", accent: "#34d399" },
   },
   {
     id: "ocean",
     name: "Ocean",
-    bg: "#ffffff",
-    text: "#0b1b33",
-    muted: "#5b6b82",
-    surface: "#eaf1fb",
-    accent: "#2563eb",
+    light: { bg: "#ffffff", text: "#0b1b33", accent: "#2563eb" },
+    dark: { bg: "#0a1020", text: "#e6edff", accent: "#60a5fa" },
+  },
+  {
+    id: "warm",
+    name: "Sunset",
+    light: { bg: "#fffaf5", text: "#2b1d14", accent: "#ea580c" },
+    dark: { bg: "#140d09", text: "#fff1e6", accent: "#fb923c" },
   },
   {
     id: "rose",
     name: "Rose",
-    bg: "#fff5f6",
-    text: "#4c0519",
-    muted: "#8b5563",
-    surface: "#ffe4e6",
-    accent: "#e11d48",
+    light: { bg: "#fffafb", text: "#4c0519", accent: "#e11d48" },
+    dark: { bg: "#14090c", text: "#ffe4e8", accent: "#fb7185" },
   },
   {
-    id: "night",
-    name: "Night",
-    bg: "#0b0b0c",
-    text: "#f5f5f4",
-    muted: "#a1a1aa",
-    surface: "#18181b",
-    accent: "#b6ff3b",
+    id: "violet",
+    name: "Violet",
+    light: { bg: "#fcfbff", text: "#1e1537", accent: "#7c3aed" },
+    dark: { bg: "#0e0a1a", text: "#efe9ff", accent: "#a78bfa" },
   },
   {
     id: "gold",
     name: "Gold",
-    bg: "#0f0d0a",
-    text: "#f7f1e3",
-    muted: "#b7a98e",
-    surface: "#1a1610",
-    accent: "#d4a017",
+    light: { bg: "#fffdf7", text: "#2a2110", accent: "#b45309" },
+    dark: { bg: "#0f0d0a", text: "#f7f1e3", accent: "#fbbf24" },
+  },
+  {
+    id: "lime",
+    name: "Lime",
+    light: { bg: "#ffffff", text: "#0f172a", accent: "#4d7c0f" },
+    dark: { bg: "#0b0b0c", text: "#f5f5f4", accent: "#b6ff3b" },
+  },
+  {
+    id: "mono",
+    name: "Mono",
+    light: { bg: "#fafaf9", text: "#1c1917", accent: "#1c1917" },
+    dark: { bg: "#0c0a09", text: "#fafaf9", accent: "#fafaf9" },
   },
 ];
 
@@ -329,17 +440,41 @@ export const FONTS = [
     google: "",
   },
   {
+    id: "inter",
+    name: "Inter",
+    note: "Clear and neutral. Works for anything.",
+    heading: '"Inter", system-ui, sans-serif',
+    body: '"Inter", system-ui, sans-serif',
+    google: "family=Inter:wght@400;500;600;700",
+  },
+  {
     id: "poppins",
     name: "Poppins and Inter",
-    note: "Modern and friendly. Small download.",
+    note: "Modern and friendly.",
     heading: '"Poppins", system-ui, sans-serif',
     body: '"Inter", system-ui, sans-serif',
     google: "family=Poppins:wght@600;700&family=Inter:wght@400;500;600",
   },
   {
+    id: "outfit",
+    name: "Outfit and Inter",
+    note: "Rounded and fresh. Good for food, beauty and kids.",
+    heading: '"Outfit", system-ui, sans-serif',
+    body: '"Inter", system-ui, sans-serif',
+    google: "family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600",
+  },
+  {
+    id: "grotesk",
+    name: "Space Grotesk and Inter",
+    note: "Sharp and modern. Good for portfolios and tech.",
+    heading: '"Space Grotesk", system-ui, sans-serif',
+    body: '"Inter", system-ui, sans-serif',
+    google: "family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600",
+  },
+  {
     id: "playfair",
     name: "Playfair and Inter",
-    note: "Elegant. Good for beauty, fashion and events.",
+    note: "Elegant. Good for fashion, events and beauty.",
     heading: '"Playfair Display", Georgia, serif',
     body: '"Inter", system-ui, sans-serif',
     google: "family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600",
@@ -354,10 +489,53 @@ export const FONTS = [
   },
 ];
 
+export const MODES = [
+  { id: "light", name: "Light", text: "A light background." },
+  { id: "dark", name: "Dark", text: "A dark background." },
+  {
+    id: "auto",
+    name: "Match the visitor",
+    text: "Follows whether the visitor's phone or computer is set to light or dark.",
+  },
+];
+
 export const RADII = [
   { id: "square", name: "Sharp", value: "4px" },
-  { id: "soft", name: "Soft", value: "14px" },
-  { id: "round", name: "Round", value: "28px" },
+  { id: "soft", name: "Soft", value: "12px" },
+  { id: "round", name: "Round", value: "24px" },
+];
+
+// Spacing and line height follow a fixed scale, so the page always feels balanced
+export const SPACINGS = [
+  {
+    id: "compact",
+    name: "Compact",
+    value: "clamp(3rem, 7vw, 4rem)",
+    text: "Sections sit close together. Good for short pages.",
+  },
+  {
+    id: "comfortable",
+    name: "Comfortable",
+    value: "clamp(4rem, 9vw, 6rem)",
+    text: "The default. Generous space between sections.",
+  },
+  {
+    id: "roomy",
+    name: "Roomy",
+    value: "clamp(5rem, 12vw, 8rem)",
+    text: "A lot of breathing room. Good for portfolios and luxury brands.",
+  },
+];
+
+export const TEXT_SPACINGS = [
+  { id: "snug", name: "Snug", value: "1.45", text: "Lines sit closer together." },
+  {
+    id: "normal",
+    name: "Normal",
+    value: "1.6",
+    text: "The default, and the easiest to read.",
+  },
+  { id: "airy", name: "Airy", value: "1.8", text: "More space between lines." },
 ];
 
 export const HOVERS = [
@@ -456,9 +634,7 @@ export const LINK_TYPES = [
 
 /* ---------- Saved projects ---------- */
 // Version 1 had one page. Its sections become the Home page, and its menu choices become menu links.
-export function migrate(project) {
-  if (project.version === STUDIO_VERSION) return project;
-
+function fromV1(project) {
   const sections = project.sections.map((s) => {
     const clean = { ...s };
     delete clean.menu;
@@ -471,12 +647,37 @@ export function migrate(project) {
     .map((s) => makeNavItem(s.menuLabel, pageLink("home", s.id)));
 
   return {
-    version: STUDIO_VERSION,
+    version: 2,
     business: { ...defaultBusiness(), ...project.business },
     look: { ...defaultLook(), ...project.look },
     pages: [{ id: "home", title: "Home", description: "", sections }],
     nav,
   };
+}
+
+// Version 3 added light and dark mode. The two old dark palettes become dark mode.
+const OLD_DARK = { night: "lime", gold: "gold" };
+
+function fromV2(project) {
+  const old = project.look?.palette;
+
+  return {
+    ...project,
+    version: STUDIO_VERSION,
+    look: {
+      ...defaultLook(),
+      ...project.look,
+      palette: OLD_DARK[old] ?? old,
+      mode: old in OLD_DARK ? "dark" : "light",
+    },
+  };
+}
+
+export function migrate(project) {
+  let next = project;
+  if (next.version === 1) next = fromV1(next);
+  if (next.version === 2) next = fromV2(next);
+  return next;
 }
 
 export const isProject = (p) =>
@@ -485,14 +686,14 @@ export const isProject = (p) =>
     p.business &&
     p.look &&
     ((p.version === 1 && Array.isArray(p.sections)) ||
-      (p.version === STUDIO_VERSION &&
+      ((p.version === 2 || p.version === STUDIO_VERSION) &&
         Array.isArray(p.pages) &&
         p.pages.length > 0 &&
         Array.isArray(p.nav)))
   );
 
-
-  export const moveItem = (items, index, delta) => {
+/* ---------- Helpers ---------- */
+export const moveItem = (items, index, delta) => {
   const target = index + delta;
   if (target < 0 || target >= items.length) return items;
 
@@ -503,6 +704,9 @@ export const isProject = (p) =>
 
 // Every button a section can contain, so the checks and the site map see them all
 export const sectionButtons = (s) =>
-  [s.primary, s.secondary, s.button, ...(Array.isArray(s.items) ? s.items.map((i) => i.button) : [])].filter(
-    (btn) => btn && String(btn.label || "").trim()
-  );
+  [
+    s.primary,
+    s.secondary,
+    s.button,
+    ...(Array.isArray(s.items) ? s.items.map((i) => i.button) : []),
+  ].filter((btn) => btn && String(btn.label || "").trim());

@@ -1,5 +1,13 @@
 import { useState } from "react";
-import { Files, HelpCircle, LayoutList, Rocket, Sparkles, Store } from "lucide-react";
+import {
+  Files,
+  HelpCircle,
+  LayoutList,
+  Palette,
+  Rocket,
+  Sparkles,
+  Store,
+} from "lucide-react";
 import Preview from "./Preview";
 import StepBusiness from "./StepBusiness";
 import StepPages from "./StepPages";
@@ -7,15 +15,17 @@ import StepSections from "./StepSections";
 import StepAnimation from "./StepAnimation";
 import StepPublish from "./StepPublish";
 import Tour, { markTourSeen, tourSeen } from "./Tour";
+;
+import StepStyle from "./StepStyle";
 
 const STEPS = [
   { id: "business", label: "Business", icon: Store },
+  { id: "style", label: "Style", icon: Palette },
   { id: "pages", label: "Pages", icon: Files },
   { id: "sections", label: "Sections", icon: LayoutList },
   { id: "animation", label: "Motion", icon: Sparkles },
   { id: "publish", label: "Publish", icon: Rocket },
 ];
-
 export default function Builder({ studio }) {
   const { project, saveError, clear } = studio;
   const [step, setStep] = useState("business");
@@ -94,14 +104,17 @@ export default function Builder({ studio }) {
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[440px_minmax(0,1fr)]">
         <section className={`${tab === "edit" ? "block" : "hidden"} min-w-0 lg:block`}>
-          <nav className="mb-4 grid grid-cols-5 gap-1 rounded-3xl border border-paper/15 p-1" aria-label="Steps">
+          <nav
+            className="no-scrollbar mb-4 flex gap-1 overflow-x-auto rounded-3xl border border-paper/15 p-1"
+            aria-label="Steps"
+          >
             {STEPS.map(({ id, label, icon: Icon }, i) => (
               <button
                 key={id}
                 type="button"
                 onClick={() => setStep(id)}
                 aria-current={step === id ? "step" : undefined}
-                className={`flex flex-col items-center gap-1 rounded-2xl px-1 py-2 font-mono text-[10px] tracking-wider uppercase ${
+                className={`flex min-w-[4.5rem] flex-1 flex-col items-center gap-1 rounded-2xl px-2 py-2 font-mono text-[10px] tracking-wider uppercase ${
                   step === id ? "bg-accent text-ink" : "text-paper/60"
                 }`}
               >
@@ -112,15 +125,22 @@ export default function Builder({ studio }) {
           </nav>
 
           <div className="space-y-5 lg:max-h-[calc(100vh-15rem)] lg:overflow-y-auto lg:pr-1">
+            {step === "style" && <StepStyle studio={studio} />}
             {step === "business" && <StepBusiness studio={studio} />}
-            {step === "pages" && <StepPages studio={studio} page={page} setPageId={setPageId} />}
-            {step === "sections" && <StepSections studio={studio} page={page} setPageId={setPageId} />}
+            {step === "pages" && (
+              <StepPages studio={studio} page={page} setPageId={setPageId} />
+            )}
+            {step === "sections" && (
+              <StepSections studio={studio} page={page} setPageId={setPageId} />
+            )}
             {step === "animation" && <StepAnimation studio={studio} />}
             {step === "publish" && <StepPublish studio={studio} goTo={goToStep} />}
           </div>
         </section>
 
-        <section className={`${tab === "preview" ? "block" : "hidden"} min-w-0 lg:block lg:h-[calc(100vh-11rem)]`}>
+        <section
+          className={`${tab === "preview" ? "block" : "hidden"} min-w-0 lg:block lg:h-[calc(100vh-11rem)]`}
+        >
           <Preview
             project={project}
             pageId={page.id}

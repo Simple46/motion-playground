@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import { useState } from "react";
 import { motion } from "motion/react";
 import { X } from "lucide-react";
@@ -29,26 +30,31 @@ const STEPS = [
   },
   {
     title: "1. Your business",
-    text: "Start here. Add your name, WhatsApp number, colours and fonts. You only type these once, and they appear everywhere on your site.",
+    text: "Start here. Add your name, WhatsApp number, address and logo. You only type these once, and they appear everywhere on your site.",
     go: "business",
   },
   {
-    title: "2. Pages and menu",
+    title: "2. Style",
+    text: "Choose colours, fonts and spacing, in light and dark mode. You can use your own colours and any Google font. Good defaults are already set.",
+    go: "style",
+  },
+  {
+    title: "3. Pages and menu",
     text: "A page is one screen of your site, like Home, Menu or Contact. Add your pages here and build the menu at the top. The site map shows how visitors move around.",
     go: "pages",
   },
   {
-    title: "3. Sections",
-    text: "Each page is a stack of sections: a headline, your services, photos, prices, questions. Drag to reorder, tap to edit, and choose where every button goes.",
+    title: "4. Sections",
+    text: "Each page is a stack of sections: a headline, your services with icons, photos, prices, questions. Drag to reorder, tap to edit, and choose where every button goes.",
     go: "sections",
   },
   {
-    title: "4. Motion",
+    title: "5. Motion",
     text: "Choose how things appear as people scroll. A calm, simple effect usually looks best, so do not use too many.",
     go: "animation",
   },
   {
-    title: "5. Publish",
+    title: "6. Publish",
     text: "We check your site, you download it, and we show you how to put it online for free. The last step lists what to do after it is live.",
     go: "publish",
   },

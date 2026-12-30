@@ -3,6 +3,7 @@ import { resolveLink } from "./generator/links";
 import { imageBytes } from "./images";
 import { resolveImage } from "./imageStore"
 import { sectionButtons } from "./model"
+import { collectImages } from "./photos";
 
 const MAX_PHOTO_BYTES = 1_500_000;
 
@@ -13,14 +14,7 @@ export function checkReadiness(project) {
   const entries = project.pages.flatMap((page) =>
     page.sections.filter((s) => s.visible).map((section) => ({ page, section }))
   );
-
-  const images = [
-    b.logo,
-    ...entries.flatMap(({ section: s }) => [
-      s.image,
-      ...(Array.isArray(s.images) ? s.images : []),
-    ]),
-  ].filter((i) => i && i.src);
+  const images = collectImages(project);
 
   const missingAlt = images.filter((i) => !String(i.alt || "").trim()).length;
    const totalBytes = images.reduce((sum, i) => sum + imageBytes(resolveImage(i.src)), 0);

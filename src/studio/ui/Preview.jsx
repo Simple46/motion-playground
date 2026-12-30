@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ExternalLink, Monitor, Play, Smartphone } from "lucide-react";
+import { ExternalLink, Monitor, Moon, Play, Smartphone, Sun } from "lucide-react";
 import { buildSite } from "../generator";
 
 const pill =
@@ -20,6 +20,7 @@ export default function Preview({
   const scroll = useRef(0);
   const anchorRef = useRef("");
   const lastPage = useRef(pageId);
+  const [theme, setTheme] = useState("site");
 
   // messages from the preview: where it is scrolled, and links to other pages
   useEffect(() => {
@@ -57,15 +58,21 @@ export default function Preview({
         pageId,
         anchor,
         scrollY: animated || changedPage || anchor ? 0 : scroll.current,
+        forceTheme: theme === "site" ? "" : theme,
       });
       setDoc(site.html);
     }, 250);
 
     return () => clearTimeout(id);
-  }, [project, pageId, animated, nonce]);
+  }, [project, pageId, animated, nonce, theme]);
 
   const openFull = () => {
-    const site = buildSite(project, { mode: "preview", animated: true, pageId });
+    const site = buildSite(project, {
+      mode: "preview",
+      animated: true,
+      pageId,
+      forceTheme: theme === "site" ? "" : theme,
+    });
     window.open(
       URL.createObjectURL(new Blob([site.html], { type: "text/html" })),
       "_blank"
@@ -102,6 +109,17 @@ export default function Preview({
             aria-pressed={animated}
             className={`${pill} ${animated ? "border-accent text-accent" : "border-paper/15"} disabled:opacity-60`}
           >
+            <button
+              type="button"
+              onClick={() =>
+                setTheme((t) => (t === "site" ? "dark" : t === "dark" ? "light" : "site"))
+              }
+              aria-label="Preview colour mode"
+              className={`${pill} border-paper/15 hover:border-accent hover:text-accent`}
+            >
+              {theme === "dark" ? <Moon size={13} /> : <Sun size={13} />}
+              {theme === "site" ? "Site mode" : theme === "dark" ? "Dark" : "Light"}
+            </button>
             <Play size={13} /> {animated ? "Animations on" : "Play animations"}
           </button>
           <button

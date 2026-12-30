@@ -1,28 +1,11 @@
-import { FEELS, FONTS, PALETTES, RADII } from "../model";
+import ToggleRow from "../../components/ui/ToggleRow";
 import Coach from "./Coach";
 import ImageField from "./ImageField";
 import { Group, TextField } from "./Field";
-import ToggleRow from "../../components/ui/ToggleRow";
-
-function Choice({ active, onClick, children }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={`rounded-2xl border p-3 text-left transition-colors ${
-        active ? "border-accent" : "border-paper/10 hover:border-paper/30"
-      }`}
-    >
-      {children}
-    </button>
-  );
-}
 
 export default function StepBusiness({ studio }) {
-  const { project, setBusiness, setLook } = studio;
+  const { project, setBusiness } = studio;
   const b = project.business;
-  const look = project.look;
 
   return (
     <div className="space-y-5">
@@ -31,7 +14,10 @@ export default function StepBusiness({ studio }) {
           This information is used across the whole site: the top bar, the contact section
           and the footer. You only type it once.
         </p>
-        <p>Customers in Nigeria usually prefer WhatsApp, so add your number first.</p>
+        <p>
+          Customers in Nigeria usually prefer WhatsApp, so add your number first. Colours,
+          fonts and spacing are in the next step, Style.
+        </p>
       </Coach>
 
       <Group title="Your business">
@@ -113,88 +99,7 @@ export default function StepBusiness({ studio }) {
         />
       </Group>
 
-      <Group title="Colours and fonts">
-        <div className="grid grid-cols-2 gap-2">
-          {PALETTES.map((p) => (
-            <Choice
-              key={p.id}
-              active={look.palette === p.id}
-              onClick={() => setLook({ palette: p.id })}
-            >
-              <span className="mb-2 flex">
-                {[p.bg, p.surface, p.accent].map((c) => (
-                  <span
-                    key={c}
-                    style={{ background: c }}
-                    className="-ml-1.5 h-6 w-6 rounded-full border border-paper/25 first:ml-0"
-                  />
-                ))}
-              </span>
-              <span className="text-sm font-bold">{p.name}</span>
-            </Choice>
-          ))}
-        </div>
-
-        <label className="flex items-center justify-between gap-3">
-          <span>
-            <span className="block text-sm font-bold">Your brand colour</span>
-            <span className="text-xs text-paper/50">
-              Used for buttons and highlights.
-            </span>
-          </span>
-          <span className="flex items-center gap-2">
-            {look.brand && (
-              <button
-                type="button"
-                onClick={() => setLook({ brand: "" })}
-                className="label hover:text-accent"
-              >
-                Reset
-              </button>
-            )}
-            <input
-              type="color"
-              value={
-                look.brand ||
-                PALETTES.find((p) => p.id === look.palette)?.accent ||
-                "#16a34a"
-              }
-              onChange={(e) => setLook({ brand: e.target.value })}
-              className="h-10 w-14 cursor-pointer rounded-md border border-paper/20 bg-transparent p-0.5"
-              aria-label="Brand colour"
-            />
-          </span>
-        </label>
-
-        <div className="space-y-2">
-          <p className="text-sm font-bold">Font</p>
-          {FONTS.map((f) => (
-            <Choice
-              key={f.id}
-              active={look.font === f.id}
-              onClick={() => setLook({ font: f.id })}
-            >
-              <span className="block text-sm font-bold">{f.name}</span>
-              <span className="text-xs text-paper/50">{f.note}</span>
-            </Choice>
-          ))}
-        </div>
-
-        <div>
-          <p className="mb-2 text-sm font-bold">Corners</p>
-          <div className="grid grid-cols-3 gap-2">
-            {RADII.map((r) => (
-              <Choice
-                key={r.id}
-                active={look.radius === r.id}
-                onClick={() => setLook({ radius: r.id })}
-              >
-                <span className="text-sm font-bold">{r.name}</span>
-              </Choice>
-            ))}
-          </div>
-        </div>
-
+      <Group title="Footer">
         <ToggleRow
           label='Show "Made with Motion Playground"'
           hint="A small credit in the footer. You can turn it off."
@@ -202,9 +107,6 @@ export default function StepBusiness({ studio }) {
           onChange={(credit) => setBusiness({ credit })}
         />
       </Group>
-
-      {/* FEELS is used on the Motion step; imported here to keep the list in one place */}
-      <input type="hidden" value={FEELS.length} readOnly />
     </div>
   );
 }

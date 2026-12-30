@@ -1,4 +1,5 @@
-// The only JavaScript in an exported site: reveal on scroll, counting numbers, and the mobile menu.
+// The only JavaScript in an exported site: reveal on scroll, counting numbers,
+// the light and dark switch, and the mobile menu.
 export const MOTION_JS = `(function () {
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var animated = document.querySelectorAll("[data-anim]");
@@ -55,6 +56,17 @@ export const MOTION_JS = `(function () {
       });
     }, { threshold: 0.5 });
     counters.forEach(function (el) { counting.observe(el); });
+  }
+
+  // Light and dark switch. The choice is remembered on this device.
+  var themeButton = document.querySelector(".theme-btn");
+  if (themeButton) {
+    themeButton.addEventListener("click", function () {
+      var root = document.documentElement;
+      var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem("theme", next); } catch (e) {}
+    });
   }
 
   // Mobile menu

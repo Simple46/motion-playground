@@ -3,9 +3,10 @@ import { anchorAttrs, resolveLink } from "./links";
 import { renderers } from "./blocks";
 import { buildCss, resolveLook } from "./styles";
 import { MOTION_JS } from "./motionScript";
+import { iconSvg } from "../icons";
+import { resolveImage } from "../imageStore";
 import { pageLink, pageSlugs } from "../model";
 import { SITE_URL } from "../../config/site";
-import { resolveImage } from "../imageStore";
 
 const CREDIT_URL = `${SITE_URL}/studio`;
 
@@ -42,8 +43,8 @@ To check it first, double-click index.html and it opens in your browser.
 Files
 - index.html and the other .html files  your pages (index.html is the home page)
 - 404.html    shown when someone types an address that does not exist
-- style.css   colours, fonts and layout
-- motion.js   the small script that runs the animations and the mobile menu
+- style.css   colours, fonts, spacing and layout
+- motion.js   the small script for animations, the light and dark switch and the mobile menu
 - images/     your photos
 
 To change something later, open Studio again, edit, download a new zip and upload it again.
@@ -59,17 +60,20 @@ export function buildSite(project, options = {}) {
     scrollY = 0,
     pageId = "",
     anchor = "",
+    forceTheme = "",
   } = options;
   const b = project.business;
-  const { font, accent, accentInk } = resolveLook(project);
+  const look = project.look;
+  const { fonts, accent, accentInk } = resolveLook(project);
   const css = buildCss(project, { animated: mode === "export" ? true : animated });
   const slugs = pageSlugs(project.pages);
+  const siteMode = ["light", "dark", "auto"].includes(look.mode) ? look.mode : "light";
 
   /* images */
   const assets = new Map();
   const known = new Map();
 
-   const resolveSrc = (raw) => {
+  const resolveSrc = (raw) => {
     const src = resolveImage(raw); // photos are stored by reference, so look the real picture up
     if (!src || mode === "preview" || !src.startsWith("data:")) return src;
     if (known.has(src)) return known.get(src);
@@ -88,20 +92,24 @@ export function buildSite(project, options = {}) {
       : "";
   };
 
-  // const img = (image, { eager = false } = {}) =>
-  //   image?.src
-  //     ? `<img src="${esc(resolveSrc(image.src))}" alt="${esc(image.alt || "")}" loading="${eager ? "eager" : "lazy"}" decoding="async">`
-  //     : "";
-
   /* shared head pieces */
   const letter = (b.name.trim()[0] || "S").toUpperCase();
   const favicon = `data:image/svg+xml,${encodeURIComponent(
     `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='${accent}'/><text x='32' y='45' font-size='36' font-family='Arial' font-weight='700' text-anchor='middle' fill='${accentInk}'>${esc(letter)}</text></svg>`
   )}`;
 
-  const fonts = font.google
-    ? `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?${font.google}&display=swap" rel="stylesheet">`
+  const fontLinks = fonts.google
+    ? `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?${esc(fonts.google)}&display=swap" rel="stylesheet">`
     : "";
+
+  // runs before the page is drawn, so there is no flash of the wrong colours
+  const fromDevice =
+    siteMode === "auto"
+      ? '(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"'
+      : `"${siteMode}"`;
+  const themeScript = `(function(){var d=document.documentElement,t=null;d.classList.add("js");${
+    look.modeToggle ? 'try{t=localStorage.getItem("theme")}catch(e){}' : ""
+  }if(t!=="light"&&t!=="dark"){t=${fromDevice}}d.setAttribute("data-theme",t)})()`;
 
   /* everything that makes up one page, apart from the document wrapper */
   const pageParts = (page, index, override = {}) => {
@@ -136,11 +144,15 @@ export function buildSite(project, options = {}) {
         ? `<a class="btn small"${anchorAttrs(whatsapp, mode)}>WhatsApp</a>`
         : "";
 
-    const header = `<header class="site-header"><div class="wrap bar"><a class="brand"${anchorAttrs(home, mode)}>${img(b.logo, { eager: true })}<span>${esc(b.name || "Your business")}</span></a><button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button><nav class="nav" aria-label="Main">${menu}${cta}</nav></div></header>`;
+    const themeButton = look.modeToggle
+      ? `<button class="theme-btn" type="button" aria-label="Switch between light and dark mode">${iconSvg("Sun", { className: "i-sun" })}${iconSvg("Moon", { className: "i-moon" })}</button>`
+      : "";
+
+    const header = `<header class="site-header"><div class="wrap bar"><a class="brand"${anchorAttrs(home, mode)}>${img(b.logo, { eager: true })}<span>${esc(b.name || "Your business")}</span></a><nav class="nav" aria-label="Main">${menu}${cta}</nav><div class="bar-end">${themeButton}<button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button></div></div></header>`;
 
     const floating =
       b.floatingWhatsapp && whatsapp
-        ? `<a class="float-wa"${anchorAttrs(whatsapp, mode)} aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 20.5l1.6-5.5A8.4 8.4 0 1 1 21 11.5z"/></svg></a>`
+        ? `<a class="float-wa"${anchorAttrs(whatsapp, mode)} aria-label="Chat on WhatsApp">${iconSvg("MessageCircle", { size: 28 })}</a>`
         : "";
 
     const footerPages = project.pages
@@ -171,9 +183,9 @@ export function buildSite(project, options = {}) {
 <meta property="og:type" content="website">
 <meta name="theme-color" content="${accent}">
 <link rel="icon" href="${favicon}">
-${fonts}
+${fontLinks}
 ${index === 0 && !override.main ? jsonLd(b) : ""}
-<script>document.documentElement.classList.add("js")</script>`;
+<script>${themeScript}</script>`;
 
     return { head, header, main, footer, floating };
   };
@@ -186,6 +198,7 @@ ${index === 0 && !override.main ? jsonLd(b) : ""}
     const previewScript = `(function(){
   var y = ${Number(scrollY) || 0};
   var anchor = ${JSON.stringify(anchor).replace(/</g, "\\u003c")};
+  ${forceTheme ? `document.documentElement.setAttribute("data-theme", ${JSON.stringify(forceTheme)});` : ""}
   ${animated ? "" : 'document.querySelectorAll("[data-anim]").forEach(function(e){e.classList.add("in")});'}
   window.addEventListener("load", function(){
     var target = anchor ? document.getElementById(anchor) : null;

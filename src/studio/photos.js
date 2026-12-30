@@ -7,6 +7,8 @@ export function collectImages(project) {
     page.sections.forEach((s) => {
       if (s.image) images.push(s.image);
       if (Array.isArray(s.images)) images.push(...s.images);
+      if (Array.isArray(s.items))
+        s.items.forEach((it) => it.image && images.push(it.image));
     })
   );
 
@@ -29,6 +31,13 @@ export async function mapImages(project, change) {
       const next = { ...s };
       if (s.image) next.image = await change(s.image);
       if (Array.isArray(s.images)) next.images = await Promise.all(s.images.map(change));
+      if (Array.isArray(s.items)) {
+        next.items = await Promise.all(
+          s.items.map(async (it) =>
+            it.image ? { ...it, image: await change(it.image) } : it
+          )
+        );
+      }
       sections.push(next);
     }
 

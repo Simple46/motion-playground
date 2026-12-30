@@ -4,6 +4,7 @@ import ImageField from "./ImageField";
 import LinkField from "./LinkField";
 import { TextField } from "./Field";
 import { emptyButton, emptyImage } from "../model";
+import IconPicker from "./IconPicker";
 
 function ListEditor({ items, onChange, make, max, addLabel, render }) {
   const update = (i, patch) =>
@@ -64,6 +65,13 @@ function ButtonFields({ label, button, onChange, project, page }) {
 const editors = {
   hero: ({ s, set, project, page }) => (
     <>
+      <TextField
+        label="Small label above the headline (optional)"
+        value={s.eyebrow ?? ""}
+        onChange={(eyebrow) => set({ eyebrow })}
+        maxLength={40}
+        hint="For example: Open for orders, or Now booking for March."
+      />
       <TextField
         label="Headline"
         value={s.headline}
@@ -166,11 +174,16 @@ const editors = {
       <ListEditor
         items={s.items}
         onChange={(items) => set({ items })}
-        make={() => ({ title: "", text: "", price: "" })}
+        make={() => ({ icon: "", title: "", text: "", price: "" })}
         max={8}
         addLabel="Add another"
         render={(it, update) => (
           <>
+            <IconPicker
+              label="Icon (optional)"
+              value={it.icon ?? ""}
+              onChange={(icon) => update({ icon })}
+            />
             <TextField
               label="Name"
               value={it.title}
@@ -329,24 +342,78 @@ const editors = {
     );
   },
 
-    pricing: ({ s, set, project, page }) => (
+  pricing: ({ s, set, project, page }) => (
     <>
-      <TextField label="Title" value={s.title} onChange={(title) => set({ title })} maxLength={60} />
-      <TextField label="Short introduction (optional)" multiline rows={2} value={s.intro} onChange={(intro) => set({ intro })} maxLength={160} />
+      <TextField
+        label="Title"
+        value={s.title}
+        onChange={(title) => set({ title })}
+        maxLength={60}
+      />
+      <TextField
+        label="Short introduction (optional)"
+        multiline
+        rows={2}
+        value={s.intro}
+        onChange={(intro) => set({ intro })}
+        maxLength={160}
+      />
       <ListEditor
         items={s.items}
         onChange={(items) => set({ items })}
-        make={() => ({ name: "", price: "", note: "", features: "", featured: false, button: emptyButton() })}
+        make={() => ({
+          name: "",
+          price: "",
+          note: "",
+          features: "",
+          featured: false,
+          button: emptyButton(),
+        })}
         max={3}
         addLabel="Add a plan"
         render={(it, update) => (
           <>
-            <TextField label="Plan name" value={it.name} onChange={(name) => update({ name })} maxLength={30} />
-            <TextField label="Price" value={it.price} onChange={(price) => update({ price })} maxLength={30} placeholder="₦25,000" />
-            <TextField label="After the price (optional)" value={it.note} onChange={(note) => update({ note })} maxLength={30} placeholder="per month" />
-            <TextField label="What is included" multiline rows={4} value={it.features} onChange={(features) => update({ features })} hint="Write one thing per line." />
-            <ToggleRow label="Highlight this plan" hint="Draws a coloured outline, to point out your best choice." value={Boolean(it.featured)} onChange={(featured) => update({ featured })} />
-            <ButtonFields label="Button (optional)" button={it.button} onChange={(button) => update({ button })} project={project} page={page} />
+            <TextField
+              label="Plan name"
+              value={it.name}
+              onChange={(name) => update({ name })}
+              maxLength={30}
+            />
+            <TextField
+              label="Price"
+              value={it.price}
+              onChange={(price) => update({ price })}
+              maxLength={30}
+              placeholder="₦25,000"
+            />
+            <TextField
+              label="After the price (optional)"
+              value={it.note}
+              onChange={(note) => update({ note })}
+              maxLength={30}
+              placeholder="per month"
+            />
+            <TextField
+              label="What is included"
+              multiline
+              rows={4}
+              value={it.features}
+              onChange={(features) => update({ features })}
+              hint="Write one thing per line."
+            />
+            <ToggleRow
+              label="Highlight this plan"
+              hint="Draws a coloured outline, to point out your best choice."
+              value={Boolean(it.featured)}
+              onChange={(featured) => update({ featured })}
+            />
+            <ButtonFields
+              label="Button (optional)"
+              button={it.button}
+              onChange={(button) => update({ button })}
+              project={project}
+              page={page}
+            />
           </>
         )}
       />
@@ -355,7 +422,12 @@ const editors = {
 
   faq: ({ s, set }) => (
     <>
-      <TextField label="Title" value={s.title} onChange={(title) => set({ title })} maxLength={60} />
+      <TextField
+        label="Title"
+        value={s.title}
+        onChange={(title) => set({ title })}
+        maxLength={60}
+      />
       <ListEditor
         items={s.items}
         onChange={(items) => set({ items })}
@@ -364,18 +436,37 @@ const editors = {
         addLabel="Add a question"
         render={(it, update) => (
           <>
-            <TextField label="Question" value={it.question} onChange={(question) => update({ question })} maxLength={100} />
-            <TextField label="Answer" multiline rows={3} value={it.answer} onChange={(answer) => update({ answer })} maxLength={400} />
+            <TextField
+              label="Question"
+              value={it.question}
+              onChange={(question) => update({ question })}
+              maxLength={100}
+            />
+            <TextField
+              label="Answer"
+              multiline
+              rows={3}
+              value={it.answer}
+              onChange={(answer) => update({ answer })}
+              maxLength={400}
+            />
           </>
         )}
       />
-      <p className="text-xs text-paper/50">Good questions to answer: price, delivery, payment, opening hours and how to book.</p>
+      <p className="text-xs text-paper/50">
+        Good questions to answer: price, delivery, payment, opening hours and how to book.
+      </p>
     </>
   ),
 
   numbers: ({ s, set }) => (
     <>
-      <TextField label="Title (optional)" value={s.title} onChange={(title) => set({ title })} maxLength={60} />
+      <TextField
+        label="Title (optional)"
+        value={s.title}
+        onChange={(title) => set({ title })}
+        maxLength={60}
+      />
       <ListEditor
         items={s.items}
         onChange={(items) => set({ items })}
@@ -384,12 +475,145 @@ const editors = {
         addLabel="Add a number"
         render={(it, update) => (
           <>
-            <TextField label="The number" value={it.value} onChange={(value) => update({ value })} maxLength={12} placeholder="500+" hint="You can add symbols, like 500+ or ₦2m. The digits count up as people scroll." />
-            <TextField label="What it means" value={it.label} onChange={(label) => update({ label })} maxLength={40} placeholder="Happy customers" />
+            <TextField
+              label="The number"
+              value={it.value}
+              onChange={(value) => update({ value })}
+              maxLength={12}
+              placeholder="500+"
+              hint="You can add symbols, like 500+ or ₦2m. The digits count up as people scroll."
+            />
+            <TextField
+              label="What it means"
+              value={it.label}
+              onChange={(label) => update({ label })}
+              maxLength={40}
+              placeholder="Happy customers"
+            />
           </>
         )}
       />
       <p className="text-xs text-paper/50">Only use numbers that are true.</p>
+    </>
+  ),
+
+  features: ({ s, set }) => (
+    <>
+      <TextField
+        label="Title"
+        value={s.title}
+        onChange={(title) => set({ title })}
+        maxLength={60}
+      />
+      <TextField
+        label="Short introduction (optional)"
+        multiline
+        rows={2}
+        value={s.intro}
+        onChange={(intro) => set({ intro })}
+        maxLength={160}
+      />
+      <ListEditor
+        items={s.items}
+        onChange={(items) => set({ items })}
+        make={() => ({ icon: "Star", title: "", text: "" })}
+        max={6}
+        addLabel="Add a point"
+        render={(it, update) => (
+          <>
+            <IconPicker
+              label="Icon"
+              value={it.icon ?? ""}
+              onChange={(icon) => update({ icon })}
+            />
+            <TextField
+              label="Short title"
+              value={it.title}
+              onChange={(title) => update({ title })}
+              maxLength={40}
+            />
+            <TextField
+              label="One sentence"
+              multiline
+              rows={2}
+              value={it.text}
+              onChange={(text) => update({ text })}
+              maxLength={140}
+            />
+          </>
+        )}
+      />
+    </>
+  ),
+
+  projects: ({ s, set, project, page }) => (
+    <>
+      <TextField
+        label="Title"
+        value={s.title}
+        onChange={(title) => set({ title })}
+        maxLength={60}
+      />
+      <TextField
+        label="Short introduction (optional)"
+        multiline
+        rows={2}
+        value={s.intro}
+        onChange={(intro) => set({ intro })}
+        maxLength={160}
+      />
+      <ListEditor
+        items={s.items}
+        onChange={(items) => set({ items })}
+        make={() => ({
+          title: "",
+          text: "",
+          tags: "",
+          image: emptyImage(),
+          button: emptyButton(),
+        })}
+        max={8}
+        addLabel="Add a project"
+        render={(it, update) => (
+          <>
+            <ImageField
+              label="Picture"
+              value={it.image ?? emptyImage()}
+              onChange={(image) => update({ image })}
+              hint="A screenshot or photo of the finished work."
+            />
+            <TextField
+              label="Project name"
+              value={it.title}
+              onChange={(title) => update({ title })}
+              maxLength={50}
+            />
+            <TextField
+              label="What you did"
+              multiline
+              rows={3}
+              value={it.text}
+              onChange={(text) => update({ text })}
+              maxLength={200}
+            />
+            <TextField
+              label="Tags"
+              value={it.tags}
+              onChange={(tags) => update({ tags })}
+              maxLength={60}
+              placeholder="Design, Development"
+              hint="Separate with commas."
+            />
+            <ButtonFields
+              label="Link (optional)"
+              button={it.button}
+              onChange={(button) => update({ button })}
+              project={project}
+              page={page}
+            />
+          </>
+        )}
+      />
     </>
   ),
 };
