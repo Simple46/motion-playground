@@ -1,0 +1,198 @@
+/* eslint-disable react-hooks/set-state-in-effect */
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { createFireworks } from "../fireworks";
+import { readColors } from "../gl";
+
+const GOLD = "#f5c451";
+const rand = (min, max) => min + Math.random() * (max - min);
+
+export default function NewYearCountdown({
+  from = 5,
+  tick = 0.8,
+  burstSize = 1,
+  year = 2027,
+  demo = false,
+}) {
+  const stage = useRef(null);
+  const canvas = useRef(null);
+  const fireworks = useRef(null);
+  const [count, setCount] = useState(from);
+  const [run, setRun] = useState(0);
+
+  useEffect(() => {
+    const fw = createFireworks(canvas.current);
+    const { accent, paper } = readColors();
+    fw.set({ colors: [accent, paper, GOLD] });
+    fireworks.current = fw;
+
+    const observer = new ResizeObserver(() => fw.resize());
+    observer.observe(stage.current);
+    fw.resize();
+
+    return () => {
+      observer.disconnect();
+      fw.destroy();
+      fireworks.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    fireworks.current?.set({ size: burstSize });
+  }, [burstSize]);
+
+  // the whole show: count down, then launch a volley
+  useEffect(() => {
+    const timers = [];
+    let n = from;
+    setCount(from);
+
+    const celebrate = () => {
+      const el = stage.current;
+      for (let i = 0; i < 9; i += 1) {
+        timers.push(
+          setTimeout(() => {
+            fireworks.current?.launch(
+              el.clientWidth * rand(0.12, 0.88),
+              el.clientHeight * rand(0.1, 0.5)
+            );
+          }, i * 380)
+        );
+      }
+      if (demo) timers.push(setTimeout(() => setRun((r) => r + 1), 6500));
+    };
+
+    const id = setInterval(() => {
+      n -= 1;
+      setCount(n);
+      if (n <= 0) {
+        clearInterval(id);
+        celebrate();
+      }
+    }, tick * 1000);
+
+    return () => {
+      clearInterval(id);
+      timers.forEach(clearTimeout);
+    };
+  }, [from, tick, demo, run]);
+
+  const done = count <= 0;
+  const digits = String(year).split("");
+  const replay = () => setRun((r) => r + 1);
+
+  return (
+    <div
+      ref={stage}
+      role="button"
+      tabIndex={0}
+      aria-label="Replay the countdown"
+      onClick={demo ? undefined : replay}
+      onKeyDown={(e) => {
+        if (demo || (e.key !== "Enter" && e.key !== " ")) return;
+        e.preventDefault();
+        replay();
+      }}
+      className="@container relative grid h-full w-full cursor-pointer place-items-center overflow-hidden outline-none"
+    >
+      <canvas
+        ref={canvas}
+        aria-hidden
+        className="pointer-events-none absolute inset-0 h-full w-full"
+      />
+
+      <svg
+        viewBox="0 0 100 100"
+        aria-hidden
+        className="absolute aspect-square h-[78%] -rotate-90"
+      >
+        <circle
+          cx="50"
+          cy="50"
+          r="46"
+          fill="none"
+          strokeWidth="0.6"
+          className="stroke-paper/15"
+        />
+        <motion.circle
+          cx="50"
+          cy="50"
+          r="46"
+          fill="none"
+          strokeWidth="1.2"
+          strokeLinecap="round"
+          className="stroke-accent"
+          initial={false}
+          animate={{ pathLength: done ? 1 : (from - count) / from }}
+          transition={{ duration: count === from ? 0.4 : tick, ease: "linear" }}
+        />
+      </svg>
+
+      <div className="relative text-center">
+        <AnimatePresence mode="wait">
+          {done ? (
+            <motion.div key="year" exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
+              <motion.p
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.25 }}
+                className="font-mono text-[clamp(0.6rem,2.4cqw,0.85rem)] tracking-[0.4em] text-accent uppercase"
+              >
+                Happy New Year
+              </motion.p>
+              <div
+                aria-label={String(year)}
+                className="mt-2 flex justify-center text-[clamp(2.5rem,17cqw,8rem)] leading-none font-bold tracking-tighter text-paper"
+              >
+                {digits.map((digit, i) => (
+                  <motion.span
+                    key={i}
+                    initial={{ y: "60%", opacity: 0, filter: "blur(8px)" }}
+                    animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
+                    transition={{
+                      type: "spring",
+                      stiffness: 140,
+                      damping: 16,
+                      delay: i * 0.09,
+                    }}
+                    className="inline-block"
+                  >
+                    {digit}
+                  </motion.span>
+                ))}
+              </div>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="count"
+              exit={{ opacity: 0, scale: 1.08 }}
+              transition={{ duration: 0.2 }}
+            >
+              <AnimatePresence mode="popLayout">
+                <motion.span
+                  key={count}
+                  initial={{ y: "55%", opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  exit={{ y: "-55%", opacity: 0 }}
+                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                  className="block text-[clamp(3rem,26cqw,11rem)] leading-none font-bold tracking-tighter text-paper tabular-nums"
+                >
+                  {count}
+                </motion.span>
+              </AnimatePresence>
+              <p className="mt-2 font-mono text-[clamp(0.55rem,2cqw,0.8rem)] tracking-[0.4em] text-paper/50 uppercase">
+                Until midnight
+              </p>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {!demo && (
+        <p className="label pointer-events-none absolute inset-x-0 bottom-4 text-center">
+          Click to replay
+        </p>
+      )}
+    </div>
+  );
+}
