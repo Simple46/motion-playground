@@ -16,12 +16,13 @@ function open() {
   });
 }
 
-export const idOf = (src) => (typeof src === "string" && src.startsWith("idb:") ? src.slice(4) : null);
+export const idOf = (src) =>
+  typeof src === "string" && src.startsWith("idb:") ? src.slice(4) : null;
 
 // Gives the real picture for a reference, or the value itself when it is already a data URL
 export function resolveImage(src = "") {
   const id = idOf(src);
-  return id ? memory.get(id) ?? "" : src;
+  return id ? (memory.get(id) ?? "") : src;
 }
 
 export async function saveImage(dataUrl) {

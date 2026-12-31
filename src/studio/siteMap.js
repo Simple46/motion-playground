@@ -1,5 +1,5 @@
 import { resolveLink } from "./generator/links";
-import { sectionButtons } from "./model"
+import { sectionButtons } from "./model";
 
 const LABELS = {
   whatsapp: "WhatsApp",
@@ -32,20 +32,20 @@ export function buildSiteMap(project) {
     page.sections
       .filter((s) => s.visible)
       .forEach((s) => {
-                sectionButtons(s).forEach((btn) => {
-            const resolved = resolveLink(btn.link, project, page);
-            if (!resolved) return;
+        sectionButtons(s).forEach((btn) => {
+          const resolved = resolveLink(btn.link, project, page);
+          if (!resolved) return;
 
-            if (resolved.pageId) {
-              const target = byId.get(resolved.pageId);
-              target.from.push(`${page.title}: the button "${btn.label}"`);
-              entry.to.push({ button: btn.label, target: target.page.title });
-            } else if (btn.link.type === "section") {
-              entry.to.push({ button: btn.label, target: "A section on the same page" });
-            } else {
-              entry.to.push({ button: btn.label, target: LABELS[btn.link.type] ?? "" });
-            }
-          });
+          if (resolved.pageId) {
+            const target = byId.get(resolved.pageId);
+            target.from.push(`${page.title}: the button "${btn.label}"`);
+            entry.to.push({ button: btn.label, target: target.page.title });
+          } else if (btn.link.type === "section") {
+            entry.to.push({ button: btn.label, target: "A section on the same page" });
+          } else {
+            entry.to.push({ button: btn.label, target: LABELS[btn.link.type] ?? "" });
+          }
+        });
       });
   });
 

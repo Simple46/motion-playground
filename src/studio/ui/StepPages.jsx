@@ -8,7 +8,7 @@ import LinkField from "./LinkField";
 import SiteMap from "./SiteMap";
 import { Group, TextField } from "./Field";
 import { makeNavItem, PAGE_KINDS, pageLink, pageSlugs, moveItem } from "../model";
-import MoveButtons from "./MoveButtons"
+import MoveButtons from "./MoveButtons";
 
 // a menu cannot point to "a section on this page", because it appears on every page
 const MENU_TYPES = ["page", "whatsapp", "phone", "email", "url"];
@@ -101,16 +101,16 @@ export default function StepPages({ studio, page, setPageId }) {
         </div>
       </Group>
 
-
-
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-xs text-paper/50">Position in your site</p>
-          <MoveButtons
-            index={project.pages.indexOf(page)}
-            count={project.pages.length}
-            onMove={(delta) => reorderPages(moveItem(project.pages, project.pages.indexOf(page), delta))}
-          />
-        </div>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs text-paper/50">Position in your site</p>
+        <MoveButtons
+          index={project.pages.indexOf(page)}
+          count={project.pages.length}
+          onMove={(delta) =>
+            reorderPages(moveItem(project.pages, project.pages.indexOf(page), delta))
+          }
+        />
+      </div>
       <Group title={`About the "${page.title}" page`}>
         <TextField
           label="Page title"
@@ -167,14 +167,19 @@ export default function StepPages({ studio, page, setPageId }) {
 
         {navItem && (
           <div className="space-y-4 rounded-2xl border border-accent/30 p-4">
-
-                      <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center justify-between gap-2">
               <p className="text-xs text-paper/50">Position in the menu</p>
               <MoveButtons
                 index={project.nav.findIndex((n) => n.id === navItem.id)}
                 count={project.nav.length}
                 onMove={(delta) =>
-                  setNav(moveItem(project.nav, project.nav.findIndex((n) => n.id === navItem.id), delta))
+                  setNav(
+                    moveItem(
+                      project.nav,
+                      project.nav.findIndex((n) => n.id === navItem.id),
+                      delta
+                    )
+                  )
                 }
               />
             </div>

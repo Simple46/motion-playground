@@ -148,11 +148,23 @@ export default function StepPublish({ studio, goTo }) {
   return (
     <div className="space-y-5">
       <Coach title="Almost there">
-        <p>First, check the list below. Then download your site and put it online for free. You do not need to know any code.</p>
-        <p>Your site is a plain folder of files, so it loads fast even on slow connections and cheap phones.</p>
+        <p>
+          First, check the list below. Then download your site and put it online for free.
+          You do not need to know any code.
+        </p>
+        <p>
+          Your site is a plain folder of files, so it loads fast even on slow connections
+          and cheap phones.
+        </p>
       </Coach>
 
-      <Group title={open.length === 0 ? "Everything looks good" : `${open.length} thing${open.length === 1 ? "" : "s"} to check`}>
+      <Group
+        title={
+          open.length === 0
+            ? "Everything looks good"
+            : `${open.length} thing${open.length === 1 ? "" : "s"} to check`
+        }
+      >
         <ul className="space-y-3">
           {checks.map((c) => (
             <li key={c.id} className="flex items-start gap-3">
@@ -162,11 +174,17 @@ export default function StepPublish({ studio, goTo }) {
                 <Circle size={16} className="mt-0.5 shrink-0 text-paper/40" />
               )}
               <div className="min-w-0 flex-1">
-                <p className={`text-sm ${c.ok ? "text-paper/60" : "font-bold"}`}>{c.title}</p>
+                <p className={`text-sm ${c.ok ? "text-paper/60" : "font-bold"}`}>
+                  {c.title}
+                </p>
                 {!c.ok && (
                   <p className="mt-1 text-xs text-paper/60">
                     {c.fix}{" "}
-                    <button type="button" onClick={() => goTo(c.step)} className="text-accent underline underline-offset-4">
+                    <button
+                      type="button"
+                      onClick={() => goTo(c.step)}
+                      className="text-accent underline underline-offset-4"
+                    >
                       Fix it
                     </button>
                   </p>
@@ -186,7 +204,8 @@ export default function StepPublish({ studio, goTo }) {
           <Download size={18} /> Download {name}.zip
         </button>
         <p className="text-xs text-paper/50">
-          Inside is your finished website. To look at it first, unzip it and double-click index.html.
+          Inside is your finished website. To look at it first, unzip it and double-click
+          index.html.
         </p>
       </Group>
 
@@ -199,7 +218,9 @@ export default function StepPublish({ studio, goTo }) {
               onClick={() => setGuide(g.id)}
               aria-pressed={guide === g.id}
               className={`label rounded-full border px-4 py-2 transition-colors ${
-                guide === g.id ? "border-accent bg-accent !text-ink" : "border-paper/15 hover:border-accent hover:text-accent"
+                guide === g.id
+                  ? "border-accent bg-accent !text-ink"
+                  : "border-paper/15 hover:border-accent hover:text-accent"
               }`}
             >
               {g.name}
@@ -219,7 +240,8 @@ export default function StepPublish({ studio, goTo }) {
           ))}
         </ol>
         <p className="text-xs text-paper/50">
-          Menu names change now and then. If you get stuck, search for "{current.name} upload a static site".
+          Menu names change now and then. If you get stuck, search for "{current.name}{" "}
+          upload a static site".
           {downloaded && " Your download has started, so you are ready for step 1."}
         </p>
       </Group>
@@ -235,7 +257,11 @@ export default function StepPublish({ studio, goTo }) {
                   onChange={() => toggleStep(i)}
                   className="mt-1 h-4 w-4 shrink-0 accent-accent"
                 />
-                <span className={done[i] ? "text-paper/50 line-through" : "text-paper/80"}>{text}</span>
+                <span
+                  className={done[i] ? "text-paper/50 line-through" : "text-paper/80"}
+                >
+                  {text}
+                </span>
               </label>
             </li>
           ))}
@@ -255,14 +281,17 @@ export default function StepPublish({ studio, goTo }) {
 
           {link ? (
             <>
-              <p className="rounded-2xl border border-paper/10 p-3 text-sm text-paper/70">{share}</p>
+              <p className="rounded-2xl border border-paper/10 p-3 text-sm text-paper/70">
+                {share}
+              </p>
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => copy(share)}
                   className="label flex items-center gap-2 rounded-full border border-paper/20 px-4 py-2.5 transition-colors hover:border-accent hover:text-accent"
                 >
-                  {copied ? <Check size={13} /> : <Link2 size={13} />} {copied ? "Copied" : "Copy message"}
+                  {copied ? <Check size={13} /> : <Link2 size={13} />}{" "}
+                  {copied ? "Copied" : "Copy message"}
                 </button>
                 <a
                   href={`https://wa.me/?text=${encodeURIComponent(share)}`}
@@ -275,22 +304,31 @@ export default function StepPublish({ studio, goTo }) {
               </div>
             </>
           ) : (
-            <p className="text-xs text-paper/50">Once your site is online, paste its link here and we will write a message you can share.</p>
+            <p className="text-xs text-paper/50">
+              Once your site is online, paste its link here and we will write a message
+              you can share.
+            </p>
           )}
         </div>
       </Group>
 
       <Group title="Later">
         <p className="text-sm text-paper/70">
-          <strong>Your own address</strong> (like yourbusiness.com or .ng): buy it from a domain registrar, then follow the "custom domain" help in the service you chose above. It usually costs a few thousand naira a year.
+          <strong>Your own address</strong> (like yourbusiness.com or .ng): buy it from a
+          domain registrar, then follow the "custom domain" help in the service you chose
+          above. It usually costs a few thousand naira a year.
         </p>
         <p className="text-sm text-paper/70">
-          <strong>Changing something</strong>: open Studio on this device (your site is saved here), edit, download a new zip and upload it again the same way.
+          <strong>Changing something</strong>: open Studio on this device (your site is
+          saved here), edit, download a new zip and upload it again the same way.
         </p>
       </Group>
 
       <Group title="Backup">
-        <p className="text-xs text-paper/50">Your site and photos are saved in this browser. Keep a backup file in case you clear your browser data. It includes your photos.</p>
+        <p className="text-xs text-paper/50">
+          Your site and photos are saved in this browser. Keep a backup file in case you
+          clear your browser data. It includes your photos.
+        </p>
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
@@ -306,9 +344,20 @@ export default function StepPublish({ studio, goTo }) {
           >
             <Upload size={13} /> Restore a backup
           </button>
-          <input ref={fileInput} type="file" accept="application/json,.json" onChange={restore} className="sr-only" aria-label="Restore a backup file" />
+          <input
+            ref={fileInput}
+            type="file"
+            accept="application/json,.json"
+            onChange={restore}
+            className="sr-only"
+            aria-label="Restore a backup file"
+          />
         </div>
-        {message && <p role="status" className="text-sm text-accent">{message}</p>}
+        {message && (
+          <p role="status" className="text-sm text-accent">
+            {message}
+          </p>
+        )}
       </Group>
     </div>
   );

@@ -73,11 +73,11 @@ export function resolveMeta(pathname) {
     };
   }
 
-    if (path.startsWith("/arcade/")) {
-      return {
-        title: "Brain game",
-        description: "A quick animated brain game. See how high you can score.",
-      };
-    }
+  if (path.startsWith("/arcade/")) {
+    return {
+      title: "Brain game",
+      description: "A quick animated brain game. See how high you can score.",
+    };
+  }
   return { title: "Page not found", description: "This page could not be found." };
 }

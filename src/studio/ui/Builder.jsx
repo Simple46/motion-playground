@@ -15,7 +15,6 @@ import StepSections from "./StepSections";
 import StepAnimation from "./StepAnimation";
 import StepPublish from "./StepPublish";
 import Tour, { markTourSeen, tourSeen } from "./Tour";
-;
 import StepStyle from "./StepStyle";
 
 const STEPS = [
@@ -49,7 +48,11 @@ export default function Builder({ studio }) {
   };
 
   const startOver = () => {
-    if (window.confirm("Start a new site? This clears the current one from this browser. Download your site or a backup first.")) {
+    if (
+      window.confirm(
+        "Start a new site? This clears the current one from this browser. Download your site or a backup first."
+      )
+    ) {
       clear();
     }
   };

@@ -3,7 +3,7 @@ import { Reorder, useDragControls } from "motion/react";
 import { Eye, EyeOff, GripVertical, Plus, Trash2 } from "lucide-react";
 import Coach from "./Coach";
 import SectionFields from "./SectionFields";
-import { moveItem, SECTION_TYPES, sectionTitle } from "../model"
+import { moveItem, SECTION_TYPES, sectionTitle } from "../model";
 import MoveButtons from "./MoveButtons";
 
 function SectionRow({ section, selected, onSelect, onToggle, onRemove }) {
@@ -120,13 +120,18 @@ function SectionsEditor({ studio, page }) {
 
       {current && (
         <section className="space-y-4 rounded-3xl border border-accent/30 p-5">
-                   <div className="flex items-center justify-between gap-2">
-            <p className="label text-accent">Editing: {SECTION_TYPES[current.type].label}</p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="label text-accent">
+              Editing: {SECTION_TYPES[current.type].label}
+            </p>
             <MoveButtons
               index={page.sections.indexOf(current)}
               count={page.sections.length}
               onMove={(delta) =>
-                reorderSections(page.id, moveItem(page.sections, page.sections.indexOf(current), delta))
+                reorderSections(
+                  page.id,
+                  moveItem(page.sections, page.sections.indexOf(current), delta)
+                )
               }
             />
           </div>

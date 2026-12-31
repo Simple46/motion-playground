@@ -1,8 +1,8 @@
 import { intl } from "./generator/escape";
 import { resolveLink } from "./generator/links";
 import { imageBytes } from "./images";
-import { resolveImage } from "./imageStore"
-import { sectionButtons } from "./model"
+import { resolveImage } from "./imageStore";
+import { sectionButtons } from "./model";
 import { collectImages } from "./photos";
 
 const MAX_PHOTO_BYTES = 1_500_000;
@@ -17,9 +17,9 @@ export function checkReadiness(project) {
   const images = collectImages(project);
 
   const missingAlt = images.filter((i) => !String(i.alt || "").trim()).length;
-   const totalBytes = images.reduce((sum, i) => sum + imageBytes(resolveImage(i.src)), 0);
+  const totalBytes = images.reduce((sum, i) => sum + imageBytes(resolveImage(i.src)), 0);
 
-   const buttons = entries.flatMap(({ page, section }) =>
+  const buttons = entries.flatMap(({ page, section }) =>
     sectionButtons(section).map((btn) => ({ btn, page }))
   );
   const brokenButtons = buttons.filter(

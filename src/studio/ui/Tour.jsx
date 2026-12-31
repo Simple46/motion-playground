@@ -92,7 +92,10 @@ export default function Tour({ onGo, onClose }) {
 
       <div className="mt-4 flex gap-1.5" aria-hidden>
         {STEPS.map((_, i) => (
-          <span key={i} className={`h-1.5 flex-1 rounded-full ${i <= index ? "bg-accent" : "bg-paper/15"}`} />
+          <span
+            key={i}
+            className={`h-1.5 flex-1 rounded-full ${i <= index ? "bg-accent" : "bg-paper/15"}`}
+          />
         ))}
       </div>
 

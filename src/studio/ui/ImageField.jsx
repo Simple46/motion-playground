@@ -43,7 +43,11 @@ export default function ImageField({ label, hint, value, onChange, keepAlpha = f
 
       <div className="flex items-center gap-3">
         {picture ? (
-          <img src={picture} alt="" className="h-16 w-16 shrink-0 rounded-xl object-cover" />
+          <img
+            src={picture}
+            alt=""
+            className="h-16 w-16 shrink-0 rounded-xl object-cover"
+          />
         ) : (
           <div className="grid h-16 w-16 shrink-0 place-items-center rounded-xl border border-dashed border-paper/20 text-paper/40">
             <ImagePlus size={20} />
@@ -70,7 +74,14 @@ export default function ImageField({ label, hint, value, onChange, keepAlpha = f
           )}
         </div>
 
-        <input ref={input} type="file" accept="image/*" onChange={pick} className="sr-only" aria-label={label} />
+        <input
+          ref={input}
+          type="file"
+          accept="image/*"
+          onChange={pick}
+          className="sr-only"
+          aria-label={label}
+        />
       </div>
 
       {picture && (

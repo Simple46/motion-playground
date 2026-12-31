@@ -7,10 +7,22 @@ export default function MoveButtons({ index, count, onMove }) {
 
   return (
     <div className="flex gap-1.5" role="group" aria-label="Move">
-      <button type="button" onClick={() => onMove(-1)} disabled={index <= 0} aria-label="Move up" className={base}>
+      <button
+        type="button"
+        onClick={() => onMove(-1)}
+        disabled={index <= 0}
+        aria-label="Move up"
+        className={base}
+      >
         <ArrowUp size={14} />
       </button>
-      <button type="button" onClick={() => onMove(1)} disabled={index >= count - 1} aria-label="Move down" className={base}>
+      <button
+        type="button"
+        onClick={() => onMove(1)}
+        disabled={index >= count - 1}
+        aria-label="Move down"
+        className={base}
+      >
         <ArrowDown size={14} />
       </button>
     </div>
