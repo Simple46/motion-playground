@@ -41,6 +41,12 @@ const pages = {
       "Your saved Lab experiments and named setups, with share links and backup.",
   },
 
+  "/arcade": {
+    title: "Arcade",
+    description:
+      "Five quick, animated brain games for memory, focus and logic. Free, with no account.",
+  },
+
   "/studio": {
     title: "Site Studio",
     description:
@@ -66,5 +72,12 @@ export function resolveMeta(pathname) {
         "Preview a landing page template on desktop and mobile, then export it.",
     };
   }
+
+    if (path.startsWith("/arcade/")) {
+      return {
+        title: "Brain game",
+        description: "A quick animated brain game. See how high you can score.",
+      };
+    }
   return { title: "Page not found", description: "This page could not be found." };
 }

@@ -39,4 +39,10 @@
   <url><loc>https://motion-playground-opal.vercel.app/lab/birthday-candles</loc></url>
   <url><loc>https://motion-playground-opal.vercel.app/lab/balloon-lift</loc></url>
   <url><loc>https://motion-playground-opal.vercel.app/lab/ramadan-lanterns</loc></url>
+    <url><loc>https://motion-playground-opal.vercel.app/arcade</loc></url>
+  <url><loc>https://motion-playground-opal.vercel.app/arcade/memory-matrix</loc></url>
+  <url><loc>https://motion-playground-opal.vercel.app/arcade/number-ninja</loc></url>
+  <url><loc>https://motion-playground-opal.vercel.app/arcade/focus-frenzy</loc></url>
+  <url><loc>https://motion-playground-opal.vercel.app/arcade/pattern-detective</loc></url>
+  <url><loc>https://motion-playground-opal.vercel.app/arcade/echo-memory</loc></url>
 </urlset>
