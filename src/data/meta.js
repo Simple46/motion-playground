@@ -41,6 +41,15 @@ const pages = {
       "Your saved Lab experiments and named setups, with share links and backup.",
   },
 
+  "/cards": {
+    title: "Make a card",
+    description:
+      "Write a birthday, New Year, Eid, graduation or thank-you card and send it as a link.",
+  },
+  "/card": {
+    title: "A card for you",
+    description: "Someone made you a card. Open it to see their message.",
+  },
   "/arcade": {
     title: "Arcade",
     description:

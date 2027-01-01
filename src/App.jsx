@@ -22,6 +22,8 @@ const LabCollection = lazy(() => import("./pages/LabCollection"));
 const Studio = lazy(() => import("./pages/Studio"));
 const Arcade = lazy(() => import("./pages/Arcade"));
 const ArcadeGame = lazy(() => import("./pages/ArcadeGame"));
+const CardMaker = lazy(() => import("./pages/CardMaker"));
+const CardView = lazy(() => import("./pages/CardView"));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -54,6 +56,8 @@ export default function App() {
             <Route path="/lab" element={<Lab />} />
             <Route path="/arcade" element={<Arcade />} />
             <Route path="/arcade/:id" element={<ArcadeGame />} />
+            <Route path="/cards" element={<CardMaker />} />
+            <Route path="/card" element={<CardView />} />
             <Route path="/lab/collection" element={<LabCollection />} />
             <Route path="/lab/:id" element={<LabExperiment />} />
             <Route path="/studio" element={<Studio />} />

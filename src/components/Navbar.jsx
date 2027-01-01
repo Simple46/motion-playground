@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import {
   FlaskConical,
   Gamepad2,
+  Gift,
   LayoutGrid,
   LayoutTemplate,
   Palette,
@@ -26,6 +27,7 @@ const routes = [
   { to: "/templates", label: "Templates", icon: LayoutTemplate },
   { to: "/playground", label: "Springs", icon: SlidersHorizontal },
   { to: "/lab", label: "Lab", icon: FlaskConical },
+  { to: "/cards", label: "Cards", icon: Gift },
   { to: "/arcade", label: "Arcade", icon: Gamepad2 },
   { to: "/studio", label: "Studio", icon: PanelsTopLeft },
 ];

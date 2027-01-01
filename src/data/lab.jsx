@@ -24,6 +24,7 @@ import { batchTwo } from "./labMore";
 import { batchThree } from "./labThree";
 import { batchFour } from "./labCelebrate";
 import { batchFive } from "./labExtras";
+import { batchSix } from "./labCards";
 
 export const defaultValues = (item) =>
   Object.fromEntries(item.controls.map((c) => [c.key, c.defaultValue]));
@@ -322,4 +323,11 @@ const batchOne = [
   },
 ];
 
-export const lab = [...batchOne, ...batchTwo, ...batchThree, ...batchFour, ...batchFive];
+export const lab = [
+  ...batchOne,
+  ...batchTwo,
+  ...batchThree,
+  ...batchFour,
+  ...batchFive,
+  ...batchSix,
+];
