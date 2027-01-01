@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { tone } from "../../arcade/sound";
+import { popSound, speak, stopSpeaking, whooshSound } from "../celebrationSound";
+import SoundToggle from "../SoundToggle";
 
 const FLAME = "#ffc94d";
 const CONFETTI = ["var(--color-accent)", "var(--color-paper)", FLAME];
@@ -56,16 +59,40 @@ export default function BirthdayCandles({
   const [lit, setLit] = useState(true);
   const [party, setParty] = useState(0);
   const litRef = useRef(true);
+  const timers = useRef([]);
 
   useEffect(() => {
     litRef.current = lit;
   }, [lit]);
 
+  useEffect(() => {
+    const pending = timers.current;
+    return () => {
+      pending.forEach(clearTimeout);
+      stopSpeaking();
+    };
+  }, []);
+
+  const later = (fn, ms) => {
+    timers.current.push(setTimeout(fn, ms));
+  };
+
   const blow = () => {
     setLit(false);
     setParty((p) => p + 1);
+    if (demo) return; // the small previews in the Lab grid stay silent
+
+    whooshSound(); // the puff of air
+    later(() => popSound(-0.4), 500); // two party poppers
+    later(() => popSound(0.4, 0.8), 620);
+    later(() => speak("Happy birthday!", { pitch: 1.15 }), 1000); // then the voice
   };
-  const relight = () => setLit(true);
+
+  const relight = () => {
+    setLit(true);
+    if (!demo) tone(784, 120, "triangle", 0.1);
+  };
+
   const toggle = () => (litRef.current ? blow() : relight());
 
   // demo mode: blow out, wait, relight, over and over
@@ -93,7 +120,7 @@ export default function BirthdayCandles({
             h: rand(8, 13),
             color: CONFETTI[i % CONFETTI.length],
             duration: rand(1.6, 2.4),
-            delay: rand(0, 0.15),
+            delay: rand(0.45, 0.65), // the confetti flies with the pop
           })),
     [party, confetti]
   );
@@ -139,7 +166,7 @@ export default function BirthdayCandles({
                     type: "spring",
                     stiffness: 130,
                     damping: 16,
-                    delay: 0.15 + i * 0.12,
+                    delay: 0.55 + i * 0.12,
                   }}
                   className="inline-block"
                 >
@@ -236,7 +263,7 @@ export default function BirthdayCandles({
             <motion.span
               key={`${party}-${p.id}`}
               aria-hidden
-              initial={{ x: 0, y: 0, rotate: 0, opacity: 1 }}
+              initial={{ x: 0, y: 0, rotate: 0, opacity: 0 }}
               animate={{
                 x: p.dx,
                 y: [0, -p.up, p.fall],
@@ -261,6 +288,7 @@ export default function BirthdayCandles({
         </div>
       </div>
 
+      {!demo && <SoundToggle />}
       {!demo && (
         <p className="label pointer-events-none absolute inset-x-0 bottom-4 text-center">
           {lit ? "Tap to blow out the candles" : "Tap to light them again"}

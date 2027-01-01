@@ -1,10 +1,21 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { Play } from "lucide-react";
 import { createFireworks } from "../fireworks";
 import { readColors } from "../gl";
+import {
+  burstSound,
+  launchSound,
+  speak,
+  stopSpeaking,
+  tickSound,
+} from "../celebrationSound";
+import SoundToggle from "../SoundToggle";
 
 const GOLD = "#f5c451";
+const FINALE = [2300, 2450, 2600]; // three quick rockets to finish
+const SPEAK_AT = 3900; // the voice comes in after the last bang
 const rand = (min, max) => min + Math.random() * (max - min);
 
 export default function NewYearCountdown({
@@ -17,11 +28,14 @@ export default function NewYearCountdown({
   const stage = useRef(null);
   const canvas = useRef(null);
   const fireworks = useRef(null);
+  const quiet = useRef(demo);
+  const [started, setStarted] = useState(demo); // a tap is needed first, so the browser allows sound
   const [count, setCount] = useState(from);
   const [run, setRun] = useState(0);
 
   useEffect(() => {
-    const fw = createFireworks(canvas.current);
+    const hooks = quiet.current ? {} : { onLaunch: launchSound, onBurst: burstSound };
+    const fw = createFireworks(canvas.current, hooks);
     const { accent, paper } = readColors();
     fw.set({ colors: [accent, paper, GOLD] });
     fireworks.current = fw;
@@ -41,57 +55,69 @@ export default function NewYearCountdown({
     fireworks.current?.set({ size: burstSize });
   }, [burstSize]);
 
-  // the whole show: count down, then launch a volley
+  // the whole show: count down, then fireworks, then the voice
   useEffect(() => {
+    setCount(from);
+    if (!started) return undefined;
+
     const timers = [];
     let n = from;
-    setCount(from);
+    if (!demo) tickSound();
 
     const celebrate = () => {
       const el = stage.current;
-      for (let i = 0; i < 9; i += 1) {
-        timers.push(
-          setTimeout(() => {
-            fireworks.current?.launch(
-              el.clientWidth * rand(0.12, 0.88),
-              el.clientHeight * rand(0.1, 0.5)
-            );
-          }, i * 380)
+      const launch = () =>
+        fireworks.current?.launch(
+          el.clientWidth * rand(0.12, 0.88),
+          el.clientHeight * rand(0.1, 0.5)
         );
-      }
+
+      for (let i = 0; i < 6; i += 1) timers.push(setTimeout(launch, i * 380));
+      FINALE.forEach((ms) => timers.push(setTimeout(launch, ms)));
+
       if (demo) timers.push(setTimeout(() => setRun((r) => r + 1), 6500));
+      else timers.push(setTimeout(() => speak("Happy New Year!"), SPEAK_AT));
     };
 
     const id = setInterval(() => {
       n -= 1;
       setCount(n);
+
       if (n <= 0) {
         clearInterval(id);
         celebrate();
+      } else if (!demo) {
+        tickSound();
       }
     }, tick * 1000);
 
     return () => {
       clearInterval(id);
       timers.forEach(clearTimeout);
+      stopSpeaking();
     };
-  }, [from, tick, demo, run]);
+  }, [from, tick, demo, run, started]);
 
-  const done = count <= 0;
+  const done = started && count <= 0;
   const digits = String(year).split("");
-  const replay = () => setRun((r) => r + 1);
+
+  const press = () => {
+    if (demo) return;
+    if (!started) setStarted(true);
+    else setRun((r) => r + 1);
+  };
 
   return (
     <div
       ref={stage}
       role="button"
       tabIndex={0}
-      aria-label="Replay the countdown"
-      onClick={demo ? undefined : replay}
+      aria-label={started ? "Replay the countdown" : "Start the countdown"}
+      onClick={press}
       onKeyDown={(e) => {
-        if (demo || (e.key !== "Enter" && e.key !== " ")) return;
+        if (e.key !== "Enter" && e.key !== " ") return;
         e.preventDefault();
-        replay();
+        press();
       }}
       className="@container relative grid h-full w-full cursor-pointer place-items-center overflow-hidden outline-none"
     >
@@ -130,7 +156,14 @@ export default function NewYearCountdown({
 
       <div className="relative text-center">
         <AnimatePresence mode="wait">
-          {done ? (
+          {!started ? (
+            <motion.div key="idle" exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
+              <Play size={30} className="mx-auto mb-3 text-accent" />
+              <p className="font-mono text-[clamp(0.6rem,2.4cqw,0.85rem)] tracking-[0.4em] text-paper/70 uppercase">
+                Tap to start
+              </p>
+            </motion.div>
+          ) : done ? (
             <motion.div key="year" exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
               <motion.p
                 initial={{ opacity: 0, y: 10 }}
@@ -188,9 +221,10 @@ export default function NewYearCountdown({
         </AnimatePresence>
       </div>
 
-      {!demo && (
+      {!demo && <SoundToggle />}
+      {!demo && started && (
         <p className="label pointer-events-none absolute inset-x-0 bottom-4 text-center">
-          Click to replay
+          Tap to replay
         </p>
       )}
     </div>

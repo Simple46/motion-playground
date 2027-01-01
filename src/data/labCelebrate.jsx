@@ -76,6 +76,7 @@ export const batchFour = [
       "The ring is an SVG circle whose pathLength animates from 0 to 1, with a linear ease that matches the time per number.",
       "At zero, nine rockets are launched on a timer. The year then rises in digit by digit, with a spring and a soft blur clearing.",
       "The fireworks come from the shared engine in lab/fireworks.js, which stops its animation loop as soon as the sky is empty.",
+      "Tap Start, and the browser allows sound. Each number ticks, and the fireworks play. About four seconds after zero, the browser's own voice says Happy New Year.",
     ],
   },
   {
@@ -137,6 +138,7 @@ export const batchFour = [
       "Each burst mixes two colours and a smaller inner ring, which gives the classic layered look.",
       "Sparks slow down with drag (exponential decay) and fall with gravity. Both use the elapsed time, so it looks the same at any frame rate.",
       "Trails come from fading the canvas a little every frame instead of clearing it, and the sparks are drawn additively so overlaps glow.",
+      "Every sound is made live in the browser: a climbing whistle, a deep boom, a sharp crack, a rumbling roar and tiny crackling clicks. Each burst is panned to match where it opens and arrives a moment after the light, like real fireworks.",
     ],
   },
   {
@@ -186,6 +188,7 @@ export const batchFour = [
       "Each flame has its own animation with a small delay. Out of phase, they look alive instead of moving together.",
       "Blowing out is the same animation run in reverse: the flames shrink one after another, and each candle sends up two soft puffs of smoke.",
       "The confetti pieces rise and then fall along separate curves: ease-out going up and ease-in coming down, which is what gives them weight.",
+      "Blowing out the candles plays a puff of air, two party poppers and then the browser voice saying Happy birthday.",
     ],
   },
   {

@@ -1,9 +1,10 @@
 // A tiny fireworks engine shared by the celebration experiments.
 // Rockets fly up, burst into two-tone rings, and the sparks fall with drag and gravity.
+// `hooks` lets a page react to each launch and burst, which is how the sounds are played.
 
 const rand = (min, max) => min + Math.random() * (max - min);
 
-export function createFireworks(canvas) {
+export function createFireworks(canvas, hooks = {}) {
   const ctx = canvas.getContext("2d");
   const state = {
     w: 0,
@@ -14,6 +15,8 @@ export function createFireworks(canvas) {
     last: 0,
     opts: { colors: ["#ffffff"], gravity: 1, size: 1, trail: 0.22 },
   };
+
+  const pan = (x) => (x / Math.max(state.w, 1)) * 2 - 1; // -1 is the left edge, 1 is the right
 
   const resize = () => {
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -32,6 +35,8 @@ export function createFireworks(canvas) {
     const first = pick();
     const second = pick();
     const count = Math.round(60 * size + 30);
+
+    hooks.onBurst?.(pan(x), size);
 
     // a short white flash at the centre
     state.sparks.push({
@@ -138,6 +143,7 @@ export function createFireworks(canvas) {
     launch: (x, targetY) => {
       const top = Math.max(24, Math.min(targetY, state.h - 80));
       state.rockets.push({ x, y: state.h, ty: top, vy: -(state.h - top) / 0.85 });
+      hooks.onLaunch?.(pan(x));
       start();
     },
     burst: (x, y) => {

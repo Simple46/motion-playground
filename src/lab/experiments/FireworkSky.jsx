@@ -1,6 +1,8 @@
 import { useEffect, useRef } from "react";
 import { createFireworks } from "../fireworks";
 import { readColors } from "../gl";
+import { burstSound, launchSound } from "../celebrationSound";
+import SoundToggle from "../SoundToggle";
 
 const GOLD = "#f5c451";
 const rand = (min, max) => min + Math.random() * (max - min);
@@ -15,9 +17,11 @@ export default function FireworkSky({
   const stage = useRef(null);
   const canvas = useRef(null);
   const fireworks = useRef(null);
+  const quiet = useRef(demo); // the small previews in the Lab grid stay silent
 
   useEffect(() => {
-    const fw = createFireworks(canvas.current);
+    const hooks = quiet.current ? {} : { onLaunch: launchSound, onBurst: burstSound };
+    const fw = createFireworks(canvas.current, hooks);
     const { accent, paper } = readColors();
     fw.set({ colors: [accent, paper, GOLD] });
     fireworks.current = fw;
@@ -84,6 +88,7 @@ export default function FireworkSky({
         aria-label="A night sky with fireworks"
         className="absolute inset-0 h-full w-full"
       />
+      {!demo && <SoundToggle />}
       {!demo && (
         <p className="label pointer-events-none absolute inset-x-0 bottom-4 text-center">
           Tap the sky
